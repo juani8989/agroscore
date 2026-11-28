@@ -12,7 +12,7 @@ export async function cerrarSesion() {
   redirect("/");
 }
 
-// El banco marca una fuente de fondos (o un antecedente) como verificada / rechazada y se recalcula el score.
+// El banco marca una fuente de fondos, un antecedente o un lote como verificado / rechazado y se recalcula el score.
 export async function verificar(formData: FormData) {
   await requireBanco();
   const supabase = await createClient();
@@ -20,7 +20,7 @@ export async function verificar(formData: FormData) {
   const id = String(formData.get("id"));
   const estado = String(formData.get("estado")) as EstadoVerificacion;
   const solicitudId = String(formData.get("solicitud_id"));
-  if (!["origen_fondos", "antecedentes", "rendiciones"].includes(tabla)) throw new Error("Tabla inválida");
+  if (!["origen_fondos", "antecedentes", "rendiciones", "lotes"].includes(tabla)) throw new Error("Tabla inválida");
 
   const { error } = await supabase.from(tabla).update({ estado_verificacion: estado }).eq("id", id);
   if (error) throw new Error(error.message);

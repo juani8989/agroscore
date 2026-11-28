@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireBanco } from "@/lib/auth";
-import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, pesos } from "@/lib/format";
+import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, RIESGO_HIDRICO, TENENCIA, pesos } from "@/lib/format";
 import { CategoriaBadge, EstadoBadge, VerifBadge } from "@/components/Badges";
 import { verificar } from "../../actions";
 import { DecisionForm } from "./DecisionForm";
 import { Timeline, type ItemActividad } from "@/components/Timeline";
-import type { Categoria, Desglose, EstadoVerificacion, Recomendacion } from "@/lib/types";
+import type { Categoria, Desglose, EstadoVerificacion, Lote, Recomendacion } from "@/lib/types";
 
 export default function FichaPage({ params }: PageProps<"/banco/solicitud/[id]">) {
   return (
@@ -61,6 +61,16 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     .order("created_at", { ascending: false });
   const actividad = (act ?? []) as ItemActividad[];
 
+  // Lotes en consulta aparte: si la migración de lotes todavía no corrió, la ficha sigue andando sin ellos.
+  const { data: lotesData } = await supabase.from("lotes").select("*").eq("proyecto_id", pro.id).order("hectareas", { ascending: false });
+  const lotes = (lotesData ?? []) as Lote[];
+  const haLotes = lotes.reduce((a, l) => a + Number(l.hectareas), 0);
+  const fin = new Date(sol.created_at);
+  fin.setMonth(fin.getMonth() + sol.plazo_meses);
+  const venceCredito = fin.toISOString().slice(0, 10);
+  const arriendoCorto = (l: Lote) =>
+    (l.tenencia === "arrendado" || l.tenencia === "aparceria") && l.contrato_hasta != null && l.contrato_hasta < venceCredito;
+
   const monto = Number(sol.monto);
   const totalFondos = fondos.reduce((a, f) => a + Number(f.monto), 0);
   const fondosVerificados = fondos.filter((f) => f.estado_verificacion === "verificado").reduce((a, f) => a + Number(f.monto), 0);
@@ -76,9 +86,21 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   if (fondos.some((f) => f.estado_verificacion === "declarado")) alertas.push({ nivel: "media", texto: "Fondos declarados sin comprobante" });
   if (totalPlan < monto) alertas.push({ nivel: "media", texto: `El plan de uso no cubre el monto: faltan ${pesos(monto - totalPlan)}` });
   if (!emp.cuit) alertas.push({ nivel: "media", texto: "Sin CUIT cargado" });
+  const lotesCortos = lotes.filter(arriendoCorto);
+  if (lotesCortos.length > 0)
+    alertas.push({ nivel: "alta", texto: `Arriendo que vence antes que el crédito: ${lotesCortos.map((l) => l.nombre).join(", ")}` });
+  if (lotes.some((l) => l.estado_verificacion === "rechazado")) alertas.push({ nivel: "alta", texto: "Hay lotes con título o contrato rechazado" });
+  if (pro.hectareas && haLotes > 0 && Math.abs(haLotes - Number(pro.hectareas)) / Number(pro.hectareas) > 0.1)
+    alertas.push({ nivel: "media", texto: `Los lotes suman ${haLotes.toLocaleString("es-AR")} ha pero el proyecto declara ${Number(pro.hectareas).toLocaleString("es-AR")} ha` });
+  if (pro.hectareas && lotes.length === 0) alertas.push({ nivel: "media", texto: "Declara superficie pero no cargó lotes" });
+  if (lotes.some((l) => !l.poligono)) alertas.push({ nivel: "media", texto: "Hay lotes sin ubicación en el mapa" });
 
   // Indicador de confianza: qué parte de lo declarado está respaldado
-  const itemsVerif = [...fondos.map((f) => f.estado_verificacion), ...antecedentes.map((a) => a.estado_verificacion)];
+  const itemsVerif = [
+    ...fondos.map((f) => f.estado_verificacion),
+    ...antecedentes.map((a) => a.estado_verificacion),
+    ...lotes.map((l) => l.estado_verificacion),
+  ];
   const confianza = itemsVerif.length
     ? Math.round(
         (itemsVerif.reduce((acc, e) => acc + (e === "verificado" ? 1 : e === "con_comprobante" ? 0.6 : e === "declarado" ? 0.2 : 0), 0) /
@@ -241,6 +263,80 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             </ol>
           </Columna>
         </section>
+
+        {lotes.length > 0 && (
+          <section className="rounded-2xl border border-stone-200 bg-white p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h2 className="font-semibold text-stone-900">🗺️ Lotes</h2>
+                <p className="text-xs text-stone-500">Dónde produce y con qué tenencia · el crédito termina en {fechaCorta(venceCredito)}</p>
+              </div>
+              <p className="text-sm text-stone-600">
+                {lotes.length} lote(s) · {haLotes.toLocaleString("es-AR")} ha
+              </p>
+            </div>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {lotes.map((l) => (
+                <div key={l.id} className="rounded-lg border border-stone-200 p-3 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-medium text-stone-900">{l.nombre}</p>
+                      <p className="text-stone-500">{[l.uso_actual, l.localidad].filter(Boolean).join(" · ")}</p>
+                    </div>
+                    <p className="whitespace-nowrap font-medium tabular-nums">{Number(l.hectareas).toLocaleString("es-AR")} ha</p>
+                  </div>
+
+                  <div className="mt-3 space-y-1.5">
+                    <Fila
+                      k="Tenencia"
+                      v={`${TENENCIA[l.tenencia]}${l.contrato_hasta ? ` · hasta ${fechaCorta(l.contrato_hasta)}` : ""}${arriendoCorto(l) ? " ⚠️" : ""}`}
+                    />
+                    <div className="flex items-center justify-between gap-3 border-b border-stone-100 pb-2">
+                      <span className="text-stone-500">Índice productivo</span>
+                      {l.indice_productivo != null ? (
+                        <span className="flex items-center gap-2">
+                          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-stone-100">
+                            <span className="block h-full rounded-full bg-campo-500" style={{ width: `${l.indice_productivo}%` }} />
+                          </span>
+                          <span className="font-mono font-medium tabular-nums text-stone-900">{l.indice_productivo}</span>
+                        </span>
+                      ) : (
+                        <span className="text-stone-400">Sin dato</span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className={`text-xs font-medium ${l.riesgo_hidrico ? RIESGO_HIDRICO[l.riesgo_hidrico].className : "text-stone-400"}`}>
+                        {l.riesgo_hidrico ? RIESGO_HIDRICO[l.riesgo_hidrico].label : "Riesgo hídrico sin dato"}
+                      </span>
+                      {l.lat != null && l.lng != null ? (
+                        <a
+                          href={`https://www.google.com/maps/@${l.lat},${l.lng},2500m/data=!3m1!1e3`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-campo-700 hover:underline"
+                        >
+                          {l.poligono ? "📍 Ver en mapa" : "📍 Ubicación aproximada"}
+                        </a>
+                      ) : (
+                        <span className="text-xs text-stone-400">Sin ubicación</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <VerifBadge estado={l.estado_verificacion} />
+                    {l.estado_verificacion !== "verificado" && l.estado_verificacion !== "rechazado" && (
+                      <div className="flex gap-1">
+                        <BotonVerif tabla="lotes" id={l.id} solicitudId={sol.id} estado="verificado" />
+                        <BotonVerif tabla="lotes" id={l.id} solicitudId={sol.id} estado="rechazado" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Lateral */}
@@ -310,6 +406,9 @@ function BotonVerif({ tabla, id, solicitudId, estado }: { tabla: string; id: str
     </form>
   );
 }
+
+const fechaCorta = (iso: string) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("es-AR", { month: "short", year: "numeric" });
 
 function Columna({ titulo, subtitulo, children }: { titulo: string; subtitulo: string; children: React.ReactNode }) {
   return (

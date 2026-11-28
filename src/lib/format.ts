@@ -1,4 +1,4 @@
-import type { Categoria, EstadoSolicitud, EstadoVerificacion } from "./types";
+import type { Categoria, EstadoSolicitud, EstadoVerificacion, RiesgoHidrico, Tenencia } from "./types";
 
 const ars = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -41,6 +41,21 @@ export const PILARES: Record<string, string> = {
   riesgo: "Riesgo clima / zona",
   cumplimiento: "Cumplimiento",
   transparencia: "Transparencia",
+  lotes: "Lotes",
+};
+
+export const TENENCIA: Record<Tenencia, string> = {
+  propio: "Propio",
+  arrendado: "Arrendado",
+  aparceria: "Aparcería",
+  comodato: "Comodato",
+  otro: "Otro",
+};
+
+export const RIESGO_HIDRICO: Record<RiesgoHidrico, { label: string; className: string }> = {
+  bajo: { label: "Riesgo hídrico bajo", className: "text-emerald-700" },
+  medio: { label: "Riesgo hídrico medio", className: "text-amber-700" },
+  alto: { label: "Riesgo hídrico alto", className: "text-red-700" },
 };
 
 export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { label: string; className: string }> = {
