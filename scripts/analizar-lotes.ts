@@ -1,4 +1,4 @@
-// Corre el análisis sobre los lotes de demo (los toma de supabase/seed_lotes.sql)
+﻿// Corre el análisis sobre los lotes de demo (los toma de supabase/seed_lotes.sql)
 // y muestra un resumen. No escribe en la base.
 //
 //   npm run analizar                 → todos los lotes
@@ -6,31 +6,33 @@
 //   npm run analizar -- --max=3      → los primeros 3
 //   npm run analizar -- --json       → resultado completo en JSON
 //   npm run analizar -- --guardar    → guarda data/analisis/<lote>.json + imágenes en public/analisis/<lote>/ (para el tablero)
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { analizarLote, type LoteEntrada } from "../src/lib/satelital/analizar";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { analizarLote } from "../src/lib/satelital/analizar";
 import { copernicusConfigurado, imagenLote } from "../src/lib/satelital/copernicus";
 import type { FiltroId } from "../src/lib/satelital/indices";
-import { cuadradoDesde } from "../src/lib/satelital/geo";
+import { aEntrada, lotesDemo, slug } from "../src/lib/satelital/lotesDemo";
 
 const args = process.argv.slice(2);
 const json = args.includes("--json");
 const guardar = args.includes("--guardar");
-const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const FILTROS: FiltroId[] = ["color_real", "falso_color", "ndvi", "ndmi", "agua"];
 const filtros = args.filter((a) => !a.startsWith("--")).map((a) => a.toLowerCase());
 const max = Number(args.find((a) => a.startsWith("--max="))?.slice(6)) || Infinity;
 
-const sql = readFileSync(new URL("../supabase/seed_lotes.sql", import.meta.url), "utf8");
-const filas = JSON.parse(sql.split("$json$")[1]) as [string, string, number, string, string | null, string, string, string, number, number, number, string, string, boolean][];
+async function cargarLotes() {
+  return (await lotesDemo())
+    .filter((f) => !filtros.length || filtros.some((q) => f.nombre.toLowerCase().includes(q) || f.proyecto.toLowerCase().includes(q)))
+    .slice(0, max)
+    .map(aEntrada);
+}
 
-const lotes: LoteEntrada[] = filas
-  .filter((f) => !filtros.length || filtros.some((q) => f[1].toLowerCase().includes(q) || f[0].toLowerCase().includes(q)))
-  .slice(0, max)
-  .map((f) => ({ proyecto: f[0], nombre: f[1], hectareas: f[2], uso_actual: f[5], provincia: f[7], lat: f[8], lng: f[9], poligono: f[13] ? cuadradoDesde(f[8], f[9], f[2]) : null })); // mismo polígono que genera el seed
-
-console.log(`Lotes: ${lotes.length} · Sentinel (Copernicus): ${copernicusConfigurado() ? "sí" : "no configurado, sólo terreno + clima"}\n`);
+let lotes: Awaited<ReturnType<typeof cargarLotes>> = [];
+console.log(`Sentinel (Copernicus): ${copernicusConfigurado() ? "sí" : "no configurado, sólo terreno + clima"}`);
 
 async function main() {
+lotes = await cargarLotes();
+console.log(`Lotes: ${lotes.map((l) => l.nombre).join(", ")}
+`);
 let enso = "";
 const pasosPorLote = copernicusConfigurado() ? 4 : 2;
 for (const [n, l] of lotes.entries()) {
@@ -57,7 +59,7 @@ for (const [n, l] of lotes.entries()) {
         }
       }
       mkdirSync("data/analisis", { recursive: true });
-      const { proyecto, ...lote } = l as typeof l & { proyecto: string };
+      const { proyecto, ...lote } = l;
       writeFileSync(`data/analisis/${id}.json`, JSON.stringify({ id, proyecto, lote, imagenes, ...a }, null, 1));
       console.error(`  guardado data/analisis/${id}.json (${imagenes.length} imágenes)`);
     }
