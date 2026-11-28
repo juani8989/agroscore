@@ -20,9 +20,21 @@ export async function getPerfil(): Promise<Perfil | null> {
   return (data as Perfil) ?? null;
 }
 
+export function inicioPorRol(rol: Rol | undefined | null) {
+  return rol === "superadmin" ? "/admin" : rol === "banco" ? "/banco" : "/emprendedor";
+}
+
+// Banco o superadmin (el superadmin tiene todos los permisos del banco)
 export async function requireBanco(): Promise<Perfil> {
   const perfil = await getPerfil();
   if (!perfil) redirect("/login");
-  if (perfil.rol !== "banco") redirect("/emprendedor");
+  if (perfil.rol !== "banco" && perfil.rol !== "superadmin") redirect(inicioPorRol(perfil.rol));
+  return perfil;
+}
+
+export async function requireSuperadmin(): Promise<Perfil> {
+  const perfil = await getPerfil();
+  if (!perfil) redirect("/login");
+  if (perfil.rol !== "superadmin") redirect(inicioPorRol(perfil.rol));
   return perfil;
 }

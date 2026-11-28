@@ -64,3 +64,20 @@ export const CATEGORIA: Record<Categoria, { className: string; texto: string }> 
   C: { className: "bg-amber-500 text-white", texto: "Riesgo medio-alto" },
   D: { className: "bg-red-600 text-white", texto: "Riesgo alto" },
 };
+
+export const ACCIONES: Record<string, { label: string; icono: string; className: string }> = {
+  solicitud_creada: { label: "Nueva solicitud", icono: "📝", className: "bg-stone-100 text-stone-700" },
+  decision_aprobada: { label: "Aprobó", icono: "✅", className: "bg-emerald-100 text-emerald-800" },
+  decision_rechazada: { label: "Rechazó", icono: "⛔", className: "bg-red-100 text-red-800" },
+  decision_info_requerida: { label: "Pidió info", icono: "📨", className: "bg-amber-100 text-amber-800" },
+  verificacion: { label: "Verificación", icono: "🔎", className: "bg-sky-100 text-sky-800" },
+};
+
+export const ROLES: Record<string, { label: string; className: string }> = {
+  superadmin: { label: "Superadmin", className: "bg-violet-100 text-violet-800" },
+  banco: { label: "Banco", className: "bg-sky-100 text-sky-800" },
+  emprendedor: { label: "Emprendedor", className: "bg-campo-100 text-campo-700" },
+};
+
+export const fechaHora = (s: string) =>
+  new Date(s).toLocaleString("es-AR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });

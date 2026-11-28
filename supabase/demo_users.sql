@@ -4,6 +4,7 @@
 -- Reemplazá :PASSWORD por la contraseña demo (la tiene el equipo, no se commitea).
 --   banco.demo@agroscore.app        → rol banco (ve el ranking completo)
 --   emprendedor.demo@agroscore.app  → rol emprendedor, vinculado a "Ramiro Acosta"
+--   admin.demo@agroscore.app        → rol superadmin (requiere la migración admin_historial)
 -- Es idempotente: si la cuenta ya existe, sólo actualiza la contraseña.
 -- =====================================================================
 do $$
@@ -19,7 +20,8 @@ begin
   for r in
     select * from (values
       ('banco.demo@agroscore.app',       '{"rol":"banco","nombre":"Analista Demo","entidad":"Banco del Campo"}'::jsonb, null::text),
-      ('emprendedor.demo@agroscore.app', '{"rol":"emprendedor","nombre":"Ramiro Acosta"}'::jsonb,                        'Ramiro Acosta')
+      ('emprendedor.demo@agroscore.app', '{"rol":"emprendedor","nombre":"Ramiro Acosta"}'::jsonb,                        'Ramiro Acosta'),
+      ('admin.demo@agroscore.app',       '{"rol":"superadmin","nombre":"Equipo AgroScore"}'::jsonb,                     null)
     ) as t(email, meta, emprendedor)
   loop
     select id into uid from auth.users where email = r.email;
@@ -39,6 +41,10 @@ begin
     else
       update auth.users set encrypted_password = extensions.crypt(v_password, extensions.gen_salt('bf')) where id = uid;
     end if;
+
+    -- El trigger de alta sólo acepta banco/emprendedor: el rol final se fija acá
+    update public.profiles set rol = (r.meta ->> 'rol')::public.rol_usuario, nombre = r.meta ->> 'nombre',
+      entidad = r.meta ->> 'entidad' where id = uid;
 
     if r.emprendedor is not null then
       update public.emprendedores set user_id = uid where nombre = r.emprendedor;

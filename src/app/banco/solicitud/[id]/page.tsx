@@ -7,7 +7,8 @@ import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, pesos } from "@/lib/format";
 import { CategoriaBadge, EstadoBadge, VerifBadge } from "@/components/Badges";
 import { verificar } from "../../actions";
 import { DecisionForm } from "./DecisionForm";
-import type { Categoria, Desglose, EstadoSolicitud, EstadoVerificacion, Recomendacion } from "@/lib/types";
+import { Timeline, type ItemActividad } from "@/components/Timeline";
+import type { Categoria, Desglose, EstadoVerificacion, Recomendacion } from "@/lib/types";
 
 export default function FichaPage({ params }: PageProps<"/banco/solicitud/[id]">) {
   return (
@@ -29,7 +30,6 @@ type Antecedente = {
 type Fondo = { id: string; fuente: string; descripcion: string | null; monto: number; fecha: string | null; estado_verificacion: EstadoVerificacion };
 type Rendicion = { id: string; monto_ejecutado: number; fecha: string; estado_verificacion: EstadoVerificacion; comentario: string | null };
 type PlanItem = { id: string; hito_orden: number; concepto: string; monto: number; fecha_estimada: string | null; rendiciones: Rendicion[] };
-type Decision = { id: string; resultado: EstadoSolicitud; tasa_anual: number | null; plazo_meses: number | null; comentario: string | null; created_at: string };
 type Score = { total: number; categoria: Categoria; desglose: Desglose; recomendaciones: Recomendacion[]; calculado_at: string };
 
 async function Ficha({ params }: { params: Promise<{ id: string }> }) {
@@ -40,7 +40,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const { data } = await supabase
     .from("solicitudes")
     .select(
-      `*, scores(*), decisiones(*), plan_uso_fondos(*, rendiciones(*)),
+      `*, scores(*), plan_uso_fondos(*, rendiciones(*)),
        proyectos(*, origen_fondos(*), emprendedores(*, antecedentes(*)))`,
     )
     .eq("id", id)
@@ -54,7 +54,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const antecedentes = ((emp.antecedentes ?? []) as Antecedente[]).sort((a, b) => a.campania.localeCompare(b.campania));
   const fondos = (pro.origen_fondos ?? []) as Fondo[];
   const plan = ((sol.plan_uso_fondos ?? []) as PlanItem[]).sort((a, b) => a.hito_orden - b.hito_orden);
-  const decisiones = ((sol.decisiones ?? []) as Decision[]).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const { data: act } = await supabase
+    .from("actividad")
+    .select("*")
+    .eq("solicitud_id", id)
+    .order("created_at", { ascending: false });
+  const actividad = (act ?? []) as ItemActividad[];
 
   const monto = Number(sol.monto);
   const totalFondos = fondos.reduce((a, f) => a + Number(f.monto), 0);
@@ -277,23 +282,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         <section className="rounded-2xl border border-stone-200 bg-white p-5">
           <h2 className="mb-3 font-semibold text-stone-900">Decisión</h2>
           <DecisionForm solicitudId={sol.id} plazo={sol.plazo_meses} />
-          {decisiones.length > 0 && (
-            <div className="mt-5 space-y-2 border-t border-stone-100 pt-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Historial</h3>
-              {decisiones.map((d) => (
-                <div key={d.id} className="text-sm">
-                  <div className="flex items-center justify-between">
-                    <EstadoBadge estado={d.resultado} />
-                    <span className="text-xs text-stone-400">{new Date(d.created_at).toLocaleString("es-AR")}</span>
-                  </div>
-                  {d.tasa_anual != null && (
-                    <p className="mt-1 text-stone-600">TNA {d.tasa_anual}% · {d.plazo_meses} meses</p>
-                  )}
-                  {d.comentario && <p className="mt-1 text-stone-500">“{d.comentario}”</p>}
-                </div>
-              ))}
-            </div>
-          )}
+        </section>
+
+        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+          <h2 className="mb-4 font-semibold text-stone-900">Historial de esta solicitud</h2>
+          <Timeline items={actividad} conEmprendedor={false} />
         </section>
       </aside>
     </div>

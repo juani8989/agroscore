@@ -1,4 +1,4 @@
-export type Rol = "emprendedor" | "banco";
+export type Rol = "emprendedor" | "banco" | "superadmin";
 export type EstadoVerificacion = "declarado" | "con_comprobante" | "verificado" | "rechazado";
 export type EstadoSolicitud = "pendiente" | "en_revision" | "info_requerida" | "aprobada" | "rechazada";
 export type Categoria = "A" | "B" | "C" | "D";
@@ -25,4 +25,14 @@ export type FilaRanking = {
   categoria: Categoria | null;
   desglose: Desglose | null;
   created_at: string;
+};
+
+export type Actividad = {
+  id: number;
+  created_at: string;
+  actor_id: string | null;
+  actor_nombre: string | null;
+  accion: string;
+  solicitud_id: string | null;
+  detalle: Record<string, unknown>;
 };

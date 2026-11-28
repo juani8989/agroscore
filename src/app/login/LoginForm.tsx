@@ -54,7 +54,9 @@ export function LoginForm() {
       return;
     }
     const { data: perfil } = await supabase.from("profiles").select("rol").eq("id", data.user.id).single();
-    router.push(perfil?.rol === "banco" ? "/banco" : "/emprendedor");
+    router.push(
+      perfil?.rol === "superadmin" ? "/admin" : perfil?.rol === "banco" ? "/banco" : "/emprendedor",
+    );
     router.refresh();
   }
 
