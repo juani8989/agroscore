@@ -5,7 +5,8 @@ import { BarraComponente, BarrasTiempo, COLOR, Comparacion, Leyenda, MapaGrilla,
 import { ChipAnalizado, ChipRiesgo } from "@/components/satelital/Estado";
 import { Ubicacion } from "@/components/satelital/Ubicacion";
 import { FILTROS_RGB, INDICES, type FiltroId } from "@/lib/satelital/indices";
-import { resultado, type ResultadoGuardado } from "@/lib/satelital/lotesDemo";
+import { type ResultadoGuardado } from "@/lib/satelital/lotesDemo";
+import { resultado } from "@/lib/satelital/datosDemo";
 import { CULTIVO, nombreCultivo, type Clase, type IconoCultivo } from "@/lib/satelital/fenologia";
 import { equivalencias } from "@/lib/satelital/carbono";
 import {

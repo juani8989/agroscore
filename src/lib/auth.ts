@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Rol } from "./types";
@@ -6,19 +7,17 @@ import type { Rol } from "./types";
 export type Perfil = { id: string; rol: Rol; nombre: string | null; entidad: string | null };
 
 // Lee la sesión (cookies) → siempre llamar dentro de un <Suspense>.
-export async function getPerfil(): Promise<Perfil | null> {
+// cache(): layout, header y página comparten una sola lectura por request.
+// getClaims() valida el JWT con las claves públicas del proyecto (sin ir al servidor de auth
+// en cada render); si el proyecto usa clave simétrica, supabase-js cae solo a getUser().
+export const getPerfil = cache(async (): Promise<Perfil | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data } = await supabase
-    .from("profiles")
-    .select("id, rol, nombre, entidad")
-    .eq("id", user.id)
-    .single();
+  const { data: claims } = await supabase.auth.getClaims();
+  const id = claims?.claims?.sub;
+  if (!id) return null;
+  const { data } = await supabase.from("profiles").select("id, rol, nombre, entidad").eq("id", id).single();
   return (data as Perfil) ?? null;
-}
+});
 
 export function inicioPorRol(rol: Rol | undefined | null) {
   return rol === "superadmin" ? "/admin" : rol === "banco" ? "/banco" : "/emprendedor";

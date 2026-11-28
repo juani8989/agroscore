@@ -1,5 +1,5 @@
 import { respuestaKml } from "@/lib/satelital/kml";
-import { resultado } from "@/lib/satelital/lotesDemo";
+import { resultado } from "@/lib/satelital/datosDemo";
 
 // GET /analisis/<lote>/kml → archivo KML con el contorno del lote (para Google Earth / My Maps)
 export async function GET(_req: Request, { params }: RouteContext<"/analisis/[id]/kml">) {

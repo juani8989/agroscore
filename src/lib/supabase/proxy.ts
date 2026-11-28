@@ -24,9 +24,9 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refresca el token si venció y valida el JWT (localmente con claves asimétricas)
+  const { data: claims } = await supabase.auth.getClaims();
+  const user = claims?.claims?.sub ?? null;
 
   const path = request.nextUrl.pathname;
   const protegida = path.startsWith("/banco") || path.startsWith("/emprendedor") || path.startsWith("/admin");

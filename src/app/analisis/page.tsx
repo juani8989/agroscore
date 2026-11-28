@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ChipAnalizado, ChipRiesgo } from "@/components/satelital/Estado";
 import { Panorama } from "@/components/satelital/Ubicacion";
-import { lotesDemo, resultados } from "@/lib/satelital/lotesDemo";
+import { lotesDemo, resultados } from "@/lib/satelital/datosDemo";
 import { nombreCultivo } from "@/lib/satelital/fenologia";
 import { Waves } from "lucide-react";
 
