@@ -41,11 +41,17 @@ export type AnalisisLote = {
     fenologia: Fenologia | null;
     crecimiento: Crecimiento;
     historialAgua: HistorialAgua | null;
+    /** Serie Sentinel-2 por fecha despejada (para la curva de vegetación y humedad) */
+    serie: { fecha: string; ndvi: number; evi?: number; ndre?: number; ndmi?: number; mndwi?: number; bsi?: number; aguaPct: number }[];
+    /** % del lote con agua según radar Sentinel-1 */
+    serieRadar: { fecha: string; aguaPct: number }[];
   };
+  poligono: Poligono;
   alertas: Alerta[];
 };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+const r2 = <T extends number | undefined>(x: T) => (x == null ? undefined : Math.round(x * 100) / 100) as T;
 
 export type Paso = "terreno y clima" | "Sentinel-2 (vegetación)" | "Sentinel-1 (agua por radar)" | "riesgo y alertas";
 
@@ -78,6 +84,17 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date(), onPaso?:
         fenologia: obs.length >= 8 ? clasificarCultivo(obs, lote.uso_actual) : null,
         crecimiento: crecimiento(obs),
         historialAgua,
+        serie: obs.map((o) => ({
+          fecha: o.desde,
+          ndvi: r2(o.indices.NDVI!.media),
+          evi: r2(o.indices.EVI?.media),
+          ndre: r2(o.indices.NDRE?.media),
+          ndmi: r2(o.indices.NDMI?.media),
+          mndwi: r2(o.indices.MNDWI?.media),
+          bsi: r2(o.indices.BSI?.media),
+          aguaPct: Math.round(o.aguaPct * 10) / 10,
+        })),
+        serieRadar: radar.map((r) => ({ fecha: r.desde, aguaPct: Math.round(r.aguaPct * 10) / 10 })),
       };
     }
   }
@@ -111,6 +128,7 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date(), onPaso?:
     riesgo,
     riesgoHidrico: aRiesgoHidrico(riesgo),
     satelite,
+    poligono,
     alertas,
   };
 }
