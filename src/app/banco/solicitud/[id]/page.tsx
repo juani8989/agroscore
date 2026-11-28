@@ -7,6 +7,7 @@ import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, RIESGO_HIDRICO, TENENCIA, pes
 import { CategoriaBadge, EstadoBadge, VerifBadge } from "@/components/Badges";
 import { verificar } from "../../actions";
 import { DecisionForm } from "./DecisionForm";
+import { linksComprobantes } from "@/lib/comprobantes";
 import { Timeline, type ItemActividad } from "@/components/Timeline";
 import type { Categoria, Desglose, EstadoVerificacion, Lote, Recomendacion } from "@/lib/types";
 
@@ -27,7 +28,7 @@ type Antecedente = {
   id: string; campania: string; actividad: string; descripcion: string | null; resultado: "exitoso" | "regular" | "perdida";
   credito_monto: number | null; credito_devuelto: boolean | null; estado_verificacion: EstadoVerificacion;
 };
-type Fondo = { id: string; fuente: string; descripcion: string | null; monto: number; fecha: string | null; estado_verificacion: EstadoVerificacion };
+type Fondo = { id: string; fuente: string; descripcion: string | null; monto: number; fecha: string | null; comprobante_path: string | null; estado_verificacion: EstadoVerificacion };
 type Rendicion = { id: string; monto_ejecutado: number; fecha: string; estado_verificacion: EstadoVerificacion; comentario: string | null };
 type PlanItem = { id: string; hito_orden: number; concepto: string; monto: number; fecha_estimada: string | null; rendiciones: Rendicion[] };
 type Score = { total: number; categoria: Categoria; desglose: Desglose; recomendaciones: Recomendacion[]; calculado_at: string };
@@ -64,6 +65,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   // Lotes en consulta aparte: si la migración de lotes todavía no corrió, la ficha sigue andando sin ellos.
   const { data: lotesData } = await supabase.from("lotes").select("*").eq("proyecto_id", pro.id).order("hectareas", { ascending: false });
   const lotes = (lotesData ?? []) as Lote[];
+  const links = await linksComprobantes([...fondos.map((f) => f.comprobante_path), ...lotes.map((l) => (l as Lote & { comprobante_path?: string | null }).comprobante_path)]);
   const haLotes = lotes.reduce((a, l) => a + Number(l.hectareas), 0);
   const fin = new Date(sol.created_at);
   fin.setMonth(fin.getMonth() + sol.plazo_meses);
@@ -202,7 +204,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                   <p className="whitespace-nowrap font-medium tabular-nums">{pesos(Number(f.monto))}</p>
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <VerifBadge estado={f.estado_verificacion} />
+                  <span className="flex items-center gap-2">
+                    <VerifBadge estado={f.estado_verificacion} />
+                    {f.comprobante_path && links.get(f.comprobante_path) && (
+                      <a href={links.get(f.comprobante_path) ?? undefined} target="_blank" className="text-xs text-sky-700 underline">Ver comprobante</a>
+                    )}
+                  </span>
                   {f.estado_verificacion !== "verificado" && f.estado_verificacion !== "rechazado" && (
                     <div className="flex gap-1">
                       <BotonVerif tabla="origen_fondos" id={f.id} solicitudId={sol.id} estado="verificado" />
