@@ -4,7 +4,7 @@
 -- Reemplazá :PASSWORD por la contraseña demo (la tiene el equipo, no se commitea).
 --   banco.demo@agroscore.app        → rol banco (ve el ranking completo)
 --   emprendedor.demo@agroscore.app  → rol emprendedor, vinculado a "Ramiro Acosta"
---   admin.demo@agroscore.app        → rol superadmin (requiere la migración admin_historial)
+--   admin@agroscore.app             → rol superadmin, entra por /superadmin (tiene su propia contraseña)
 -- Es idempotente: si la cuenta ya existe, sólo actualiza la contraseña.
 -- =====================================================================
 do $$
@@ -20,8 +20,7 @@ begin
   for r in
     select * from (values
       ('banco.demo@agroscore.app',       '{"rol":"banco","nombre":"Analista Demo","entidad":"Banco del Campo"}'::jsonb, null::text),
-      ('emprendedor.demo@agroscore.app', '{"rol":"emprendedor","nombre":"Ramiro Acosta"}'::jsonb,                        'Ramiro Acosta'),
-      ('admin.demo@agroscore.app',       '{"rol":"superadmin","nombre":"Equipo AgroScore"}'::jsonb,                     null)
+      ('emprendedor.demo@agroscore.app', '{"rol":"emprendedor","nombre":"Ramiro Acosta"}'::jsonb,                        'Ramiro Acosta')
     ) as t(email, meta, emprendedor)
   loop
     select id into uid from auth.users where email = r.email;

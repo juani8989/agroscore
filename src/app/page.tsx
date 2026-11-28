@@ -6,12 +6,20 @@ export default function Home() {
     <main className="flex flex-1 flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
-        <Link
-          href="/login"
-          className="rounded-lg bg-campo-600 px-4 py-2 text-sm font-medium text-white hover:bg-campo-700"
-        >
-          Ingresar
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/superadmin"
+            className="rounded-lg border border-violet-300 px-3 py-2 text-sm font-medium text-violet-700 hover:bg-violet-50"
+          >
+            🛡️ Superadmin
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-lg bg-campo-600 px-4 py-2 text-sm font-medium text-white hover:bg-campo-700"
+          >
+            Ingresar
+          </Link>
+        </div>
       </header>
 
       <section className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 py-12 md:grid-cols-2">

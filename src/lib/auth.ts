@@ -34,7 +34,7 @@ export async function requireBanco(): Promise<Perfil> {
 
 export async function requireSuperadmin(): Promise<Perfil> {
   const perfil = await getPerfil();
-  if (!perfil) redirect("/login");
+  if (!perfil) redirect("/superadmin");
   if (perfil.rol !== "superadmin") redirect(inicioPorRol(perfil.rol));
   return perfil;
 }

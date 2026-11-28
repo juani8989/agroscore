@@ -34,8 +34,16 @@ Abrí http://localhost:3000.
 |---|---|---|
 | Banco | `banco.demo@agroscore.app` | Ranking de las 12 solicitudes, fichas, verificación y decisión |
 | Emprendedor | `emprendedor.demo@agroscore.app` | Su propia solicitud (Ramiro Acosta, score 187 · D) |
+| Superadmin | `admin@agroscore.app` | Entra por el botón 🛡️ Superadmin (`/superadmin`): resumen, usuarios, emprendedores, permisos + todo lo del banco |
 
-Para recrearlas en otra base: correr `supabase/demo_users.sql` en el SQL Editor reemplazando `:PASSWORD`.
+Para recrear la base desde cero, en el SQL Editor y en este orden:
+1. `supabase/migrations/20261128120000_schema_inicial.sql`
+2. `supabase/seed.sql`
+3. `supabase/migrations/20261128130000_admin_historial.sql`
+4. `supabase/demo_users.sql` (reemplazando `:PASSWORD`)
+5. `supabase/seed_historial.sql`
+
+La cuenta superadmin se crea aparte: desde el panel de un superadmin (Usuarios → Nuevo usuario) o con `admin_crear_usuario`.
 
 ## Estructura
 

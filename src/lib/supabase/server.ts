@@ -1,8 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 // Cliente para Server Components, Server Actions y Route Handlers
 export async function createClient() {
+  // Marca el render como dinámico antes de que supabase-js use Date.now() (Cache Components)
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(
