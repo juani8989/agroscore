@@ -34,9 +34,9 @@ begin
      "plan":[["Robot de ordeñe",35000000],["Compra de 40 vaquillonas",20000000]]},
 
     {"nombre":"Sofía Quiroga","cuit":"27-40111222-3","provincia":"Mendoza","localidad":"Tunuyán","exp":3,"formacion":"Lic. en Enología",
-     "proyecto":"Viñedo orgánico de altura","actividad":"frutihorticultura","ha":15,"riego":true,"seguro":false,
+     "proyecto":"Viñedo orgánico de altura","actividad":"frutihorticultura","ha":11,"riego":true,"seguro":false,
      "ingresos":12000000,"deudas":2000000,"capital":8000000,"proyeccion":30000000,
-     "propuesta":"Certificar orgánico 15 ha de Malbec en Valle de Uco y vender uva a bodegas boutique con contrato a 3 años.",
+     "propuesta":"Certificar orgánico 11 ha de Malbec en Valle de Uco y vender uva a bodegas boutique con contrato a 3 años.",
      "monto":15000000,"plazo":24,"destino":"Certificación y malla antigranizo","estado":"pendiente",
      "antecedentes":[],
      "fondos":[["herencia","Sucesión de la finca familiar",5000000,"verificado"],["ahorros","Ahorros personales",3000000,"con_comprobante"]],

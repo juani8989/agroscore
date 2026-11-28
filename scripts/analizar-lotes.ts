@@ -76,7 +76,7 @@ for (const [n, l] of lotes.entries()) {
     for (const f of r.factores.slice(0, 4)) console.log(`    - [${f.peso}] ${f.texto}`);
     if (a.satelite) {
       const s = a.satelite;
-      if (s.fenologia) console.log(`  Cultivo: ${s.fenologia.clase} (${s.fenologia.confianza}) · declarado "${l.uso_actual}" → ${s.fenologia.coincideConDeclarado ? "coincide" : "NO coincide"}`);
+      if (s.fenologia) console.log(`  Cultivo: ${s.fenologia.clase} (${s.fenologia.confianza}) · declarado "${l.uso_actual}" → ${s.fenologia.coincideConDeclarado == null ? "sin comparar" : s.fenologia.coincideConDeclarado ? "coincide" : "NO coincide"}`);
       console.log(`  Crecimiento: NDVI ${s.crecimiento.ndviActual} (${s.crecimiento.estado}) · NDMI ${s.crecimiento.ndmiActual} · agua hoy ${s.crecimiento.aguaPctActual}%`);
     }
     for (const al of a.alertas) console.log(`  ${al.nivel === "alta" ? "⛔" : "⚠️"} ${al.texto}`);

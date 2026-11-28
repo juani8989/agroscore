@@ -86,6 +86,11 @@ function suavizar(obs: Observacion[]) {
   });
 }
 
+function promedioMeses(serie: { fecha: string; ndvi: number }[], meses: number[]) {
+  const v = serie.filter((p) => meses.includes(mes(p.fecha))).map((p) => p.ndvi);
+  return v.length ? v.reduce((s, x) => s + x, 0) / v.length : NaN;
+}
+
 function picos(serie: { fecha: string; ndvi: number }[]) {
   const out: { fecha: string; ndvi: number }[] = [];
   for (let i = 1; i < serie.length - 1; i++) {
@@ -143,6 +148,15 @@ export function clasificarCultivo(obs: Observacion[], usoDeclarado?: string | nu
   } else if (pk.length >= 2 && pk.some((p) => entre(mes(p.fecha), 7, 10)) && pk.some((p) => entre(mes(p.fecha), 1, 4))) {
     clase = "doble cultivo trigo-soja"; confianza = "alta";
     explicacion = `Dos ciclos: pico invernal (${pk.find((p) => entre(mes(p.fecha), 7, 10))!.fecha}) y estival.`;
+  } else if (
+    // Frutales / viñedo: verde parejo todo el verano (sin pico de cosecha) y reposo invernal
+    promedioMeses(serie, [11, 12]) >= 0.55 &&
+    promedioMeses(serie, [2, 3]) >= 0.55 &&
+    promedioMeses(serie, [6, 7, 8]) <= 0.45 &&
+    amp >= 0.25
+  ) {
+    clase = "frutales / viñedo";
+    explicacion = `Verde parejo de noviembre a marzo (NDVI ~${promedioMeses(serie, [12, 1, 2]).toFixed(2)}) y reposo en invierno (~${promedioMeses(serie, [6, 7, 8]).toFixed(2)}): planta perenne de hoja caduca.`;
   } else if (min > 0.3 && amp < 0.3) {
     clase = "pastura / pastizal";
     explicacion = `Siempre verde (mín ${min.toFixed(2)}) con poca amplitud estacional.`;
