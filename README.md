@@ -25,6 +25,18 @@ npm run dev
 
 Abrí http://localhost:3000.
 
+## Demo
+
+- App online: https://agroscore-six.vercel.app
+- Cuentas demo (la contraseña está en el grupo del equipo, no se commitea):
+
+| Rol | Email | Qué ve |
+|---|---|---|
+| Banco | `banco.demo@agroscore.app` | Ranking de las 12 solicitudes, fichas, verificación y decisión |
+| Emprendedor | `emprendedor.demo@agroscore.app` | Su propia solicitud (Ramiro Acosta, score 187 · D) |
+
+Para recrearlas en otra base: correr `supabase/demo_users.sql` en el SQL Editor reemplazando `:PASSWORD`.
+
 ## Estructura
 
 - `src/app/` → páginas (App Router)
