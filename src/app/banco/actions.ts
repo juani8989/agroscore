@@ -118,3 +118,45 @@ export async function analizarLotes(_p: EstadoDecision, formData: FormData): Pro
     ? { ok: true, mensaje: `Analizados ${filas.length} lote(s)${errores ? ` · ${errores} con error (reintentá en un rato)` : ""}.` }
     : { ok: false, mensaje: "Las APIs abiertas de clima y relieve están limitando consultas en este momento. Probá de nuevo en unos minutos." };
 }
+
+// Perfil del banco / inversor: datos de la entidad y preferencias de inversión
+export async function guardarPerfilInversor(_p: EstadoDecision, f: FormData): Promise<EstadoDecision> {
+  const perfil = await requireBanco();
+  const supabase = await createClient();
+  const txt = (k: string) => {
+    const v = String(f.get(k) ?? "").trim();
+    return v === "" ? null : v;
+  };
+  const num = (k: string) => {
+    const v = txt(k);
+    if (v == null) return null;
+    const n = Number(v.replace(/\$/g, "").replace(/\./g, "").replace(",", "."));
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const { error: e1 } = await supabase
+    .from("profiles")
+    .update({ nombre: txt("nombre"), entidad: txt("entidad") })
+    .eq("id", perfil.id);
+  if (e1) return { ok: false, mensaje: e1.message };
+
+  const { error } = await supabase.from("perfil_inversor").upsert({
+    id: perfil.id,
+    tipo: txt("tipo") ?? "banco",
+    descripcion: txt("descripcion"),
+    capital_disponible: num("capital_disponible"),
+    monto_min: num("monto_min"),
+    monto_max: num("monto_max"),
+    plazo_max_meses: num("plazo_max_meses"),
+    score_min: num("score_min") ?? 0,
+    tasa_objetivo: num("tasa_objetivo"),
+    actividades: f.getAll("actividades").map(String),
+    provincias: f.getAll("provincias").map(String),
+    tamanios: f.getAll("tamanios").map(String),
+    solo_verificados: f.get("solo_verificados") === "on",
+    updated_at: new Date().toISOString(),
+  });
+  if (error) return { ok: false, mensaje: error.message };
+  revalidatePath("/banco", "layout");
+  return { ok: true, mensaje: "Perfil guardado. Las oportunidades se actualizaron." };
+}
