@@ -7,7 +7,7 @@
 // =====================================================================
 import { analizarClima, type Clima } from "./clima";
 import { copernicusConfigurado, serieAguaRadar, serieSentinel2 } from "./copernicus";
-import { clasificarCultivo, crecimiento, type Crecimiento, type Fenologia } from "./fenologia";
+import { clasificarCultivo, crecimiento, nombreCultivo, type Crecimiento, type Fenologia } from "./fenologia";
 import { centroide, cuadradoDesde, hectareas, type Poligono } from "./geo";
 import { aRiesgoHidrico, riesgoInundacion, type HistorialAgua, type RiesgoInundacion } from "./riesgo";
 import { analizarTerreno, type Terreno } from "./terreno";
@@ -110,7 +110,7 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date(), onPaso?:
     alertas.push({ nivel: "media", texto: `El polígono mide ${haPoligono} ha y se declararon ${lote.hectareas} ha` });
   if (aproximado) alertas.push({ nivel: "media", texto: "Sin polígono: el análisis usa un área aproximada alrededor del punto" });
   if (satelite?.fenologia?.coincideConDeclarado === false)
-    alertas.push({ nivel: "alta", texto: `El satélite ve "${satelite.fenologia.clase}" y se declaró "${lote.uso_actual}"` });
+    alertas.push({ nivel: "alta", texto: `El satélite ve "${nombreCultivo(satelite.fenologia.clase)}" y se declaró "${lote.uso_actual}"` });
   if (satelite?.crecimiento.anomalia != null && satelite.crecimiento.anomalia < -0.15)
     alertas.push({ nivel: "media", texto: `NDVI ${Math.abs(satelite.crecimiento.anomalia)} por debajo de la misma fecha del año pasado` });
   if (satelite && satelite.crecimiento.aguaPctActual > 10)

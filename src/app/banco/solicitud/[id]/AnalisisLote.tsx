@@ -1,4 +1,5 @@
 import type { Clima } from "@/lib/satelital/clima";
+import { CULTIVO, nombreCultivo, type Clase } from "@/lib/satelital/fenologia";
 import type { Terreno } from "@/lib/satelital/terreno";
 
 export type FilaAnalisis = {
@@ -65,8 +66,11 @@ export function AnalisisLote({ a }: { a: FilaAnalisis }) {
         {a.cultivo_detectado && (
           <>
             <span>Cultivo detectado</span>
-            <span className={`text-right font-medium ${a.coincide_declarado === false ? "text-red-700" : ""}`}>
-              {a.cultivo_detectado}{a.coincide_declarado === false ? " ≠ declarado" : a.coincide_declarado ? " ✓" : ""}
+            <span
+              className={`text-right font-medium ${a.coincide_declarado === false ? "text-red-700" : ""}`}
+              title={CULTIVO[a.cultivo_detectado as Clase]?.explicacion}
+            >
+              {nombreCultivo(a.cultivo_detectado)}{a.coincide_declarado === false ? " ≠ declarado" : a.coincide_declarado ? " ✓" : ""}
             </span>
           </>
         )}

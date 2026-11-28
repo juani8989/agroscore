@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChipAnalizado, ChipRiesgo } from "@/components/satelital/Estado";
 import { Panorama } from "@/components/satelital/Ubicacion";
 import { lotesDemo, resultados } from "@/lib/satelital/lotesDemo";
+import { nombreCultivo } from "@/lib/satelital/fenologia";
 
 export const metadata = { title: "Análisis satelital · AgroScore" };
 
@@ -92,7 +93,7 @@ async function Indice() {
                   <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-stone-100 pt-4 text-sm">
                     <div>
                       <dt className="text-xs text-stone-500">Cultivo detectado</dt>
-                      <dd className="font-medium text-stone-900">{r.satelite?.fenologia?.clase ?? "—"}</dd>
+                      <dd className="font-medium text-stone-900">{nombreCultivo(r.satelite?.fenologia?.clase)}{r.satelite?.fenologia?.coincideConDeclarado === false && <span className="text-red-700"> ≠ declarado</span>}</dd>
                     </div>
                     <div>
                       <dt className="text-xs text-stone-500">NDVI actual</dt>

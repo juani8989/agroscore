@@ -72,6 +72,7 @@ export async function analizarLotes(_p: EstadoDecision, formData: FormData): Pro
   if (!lotes?.length) return { ok: false, mensaje: "Esta solicitud no tiene lotes cargados." };
 
   const { analizarLote, VERSION_MODELO } = await import("@/lib/satelital/analizar");
+  const { nombreCultivo } = await import("@/lib/satelital/fenologia");
   // Tope de 45 s: las APIs abiertas pueden limitar consultas (429) y no queremos colgar la página
   const tope = <T,>(p: Promise<T>) =>
     Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("timeout")), 45_000))]);
@@ -92,7 +93,8 @@ export async function analizarLotes(_p: EstadoDecision, formData: FormData): Pro
           version_modelo: VERSION_MODELO,
           riesgo_inundacion: r.value.riesgo.puntaje,
           categoria_riesgo: r.value.riesgo.categoria,
-          cultivo_detectado: r.value.satelite?.fenologia?.clase ?? null,
+          // Nombre simple ("Soja o maíz de verano"): también lo usa el score para explicar el ajuste
+          cultivo_detectado: r.value.satelite?.fenologia ? nombreCultivo(r.value.satelite.fenologia.clase) : null,
           coincide_declarado: r.value.satelite?.fenologia?.coincideConDeclarado ?? null,
           ndvi_actual: r.value.satelite?.crecimiento.ndviActual ?? null,
           terreno: r.value.terreno,
@@ -107,8 +109,11 @@ export async function analizarLotes(_p: EstadoDecision, formData: FormData): Pro
   if (filas.length) {
     const { error } = await supabase.from("lote_analisis").insert(filas);
     if (error) return { ok: false, mensaje: error.message };
+    // El score v3 usa el último análisis de cada lote: recalcular para que impacte en el score de financiación
+    await supabase.rpc("calcular_score", { p_solicitud_id: solicitudId });
   }
   revalidatePath(`/banco/solicitud/${solicitudId}`);
+  revalidatePath("/banco");
   return filas.length
     ? { ok: true, mensaje: `Analizados ${filas.length} lote(s)${errores ? ` · ${errores} con error (reintentá en un rato)` : ""}.` }
     : { ok: false, mensaje: "Las APIs abiertas de clima y relieve están limitando consultas en este momento. Probá de nuevo en unos minutos." };
