@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Check, FileCheck2, Landmark, Leaf, Satellite, ShieldCheck, Sprout } from "lucide-react";
+import { ArrowRight, Check, FileCheck2, Landmark, Leaf, Satellite, Sprout } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export default function Home() {
@@ -13,7 +13,7 @@ export default function Home() {
         </Link>
       </header>
 
-      <section className="mx-auto grid min-h-[calc(100svh-84px)] w-full max-w-6xl flex-1 items-center gap-12 px-6 py-10 md:grid-cols-[1.05fr_1fr]">
+      <section className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 py-10 md:grid-cols-[1.05fr_1fr]">
         <div>
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-campo-50 px-3 py-1 text-sm font-medium text-campo-700">
             <Satellite className="h-4 w-4" aria-hidden /> Scoring + satélite para el agro
@@ -59,7 +59,8 @@ export default function Home() {
                 <p className="text-right text-4xl font-semibold tabular-nums text-stone-900">
                   913<span className="text-base text-stone-400">/1000</span>
                 </p>
-                <span className="grid h-12 w-12 place-items-center rounded-xl bg-emerald-600 text-2xl font-bold text-white">A</span>
+                {/* Acceso oculto del equipo: la "A" lleva al login de superadmin */}
+                <Link href="/superadmin" aria-label="Categoría A" className="grid h-12 w-12 cursor-default place-items-center rounded-xl bg-emerald-600 text-2xl font-bold text-white">A</Link>
               </div>
             </div>
 
@@ -106,13 +107,12 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="mx-auto mt-16 flex w-full max-w-6xl items-center justify-between border-t border-stone-200 px-6 py-6 text-xs text-stone-400">
+      <footer className="mx-auto flex w-full max-w-6xl items-center justify-between border-t border-stone-200 px-6 py-6 text-xs text-stone-400">
         <span>AgroScore · Aleph Hackathon 2026 · Datos de demo</span>
         <span className="flex items-center gap-4">
           <Link href="/analisis" className="inline-flex items-center gap-1 hover:text-stone-700">
             Análisis satelital <ArrowRight className="h-3 w-3" aria-hidden />
           </Link>
-          <Link href="/superadmin" className="inline-flex items-center gap-1 hover:text-violet-700"><ShieldCheck className="h-3 w-3" aria-hidden /> Superadmin</Link>
         </span>
       </footer>
     </main>

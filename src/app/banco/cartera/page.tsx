@@ -5,6 +5,7 @@ import { requireBanco } from "@/lib/auth";
 import { ACTIVIDADES, ESTADO_BARRA, ESTADO_SOLICITUD, millones, pesos } from "@/lib/format";
 import { CategoriaBadge } from "@/components/Badges";
 import type { EstadoSolicitud, FilaRanking } from "@/lib/types";
+import { MapaMisLotes, type LoteMapa } from "@/components/satelital/MapaMisLotes";
 
 export default function CarteraPage() {
   return (
@@ -30,9 +31,10 @@ function cuota(monto: number, tnaPct: number, meses: number) {
 async function Cartera() {
   await requireBanco();
   const supabase = await createClient();
-  const [{ data: filas }, { data: decs }] = await Promise.all([
+  const [{ data: filas }, { data: decs }, { data: lotesDb }] = await Promise.all([
     supabase.from("ranking").select("*"),
     supabase.from("decisiones").select("solicitud_id, resultado, tasa_anual, plazo_meses, created_at").order("created_at", { ascending: false }),
+    supabase.from("lotes").select("id, nombre, hectareas, estado_verificacion, poligono, lat, lng, proyectos(nombre, emprendedores(nombre), solicitudes(id, estado))"),
   ]);
   const todas = (filas ?? []) as FilaRanking[];
   const ultimaDecision = new Map<string, { tasa_anual: number | null; plazo_meses: number | null; created_at: string }>();
@@ -74,6 +76,9 @@ async function Cartera() {
         <Kpi titulo="Intereses esperados" valor={millones(interesTotal)} detalle="a lo largo de todos los plazos" />
         <Kpi titulo="Score promedio" valor={String(scoreProm)} detalle="de la cartera aprobada" />
       </div>
+
+      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+      <MapaCartera lotes={(lotesDb ?? []) as any[]} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-stone-200 bg-white p-5">
@@ -156,5 +161,54 @@ function Kpi({ titulo, valor, detalle }: { titulo: string; valor: string; detall
       <p className="mt-1 text-2xl font-semibold tabular-nums text-stone-900">{valor}</p>
       <p className="text-xs text-stone-400">{detalle}</p>
     </div>
+  );
+}
+
+const EN_EVALUACION: EstadoSolicitud[] = ["pendiente", "en_revision", "info_requerida"];
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function MapaCartera({ lotes }: { lotes: any[] }) {
+  const datos = lotes
+    .map((l) => {
+      const pro = Array.isArray(l.proyectos) ? l.proyectos[0] : l.proyectos;
+      const sol = pro?.solicitudes?.[0];
+      const emp = Array.isArray(pro?.emprendedores) ? pro.emprendedores[0] : pro?.emprendedores;
+      const tipo = sol?.estado === "aprobada" ? "cartera" : EN_EVALUACION.includes(sol?.estado) ? "evaluacion" : null;
+      return {
+        tipo,
+        lote: {
+          id: l.id,
+          nombre: l.nombre,
+          hectareas: Number(l.hectareas),
+          estado: l.estado_verificacion,
+          anillo: l.poligono?.coordinates?.[0] ?? null,
+          lat: l.lat == null ? null : Number(l.lat),
+          lng: l.lng == null ? null : Number(l.lng),
+          color: tipo === "cartera" ? "#10b981" : "#0ea5e9",
+          detalle: `${emp?.nombre ?? ""} · ${tipo === "cartera" ? "En tu cartera" : "En evaluación"}`,
+        } as LoteMapa,
+      };
+    })
+    .filter((d) => d.tipo && (d.lote.anillo?.length || (d.lote.lat != null && d.lote.lng != null)));
+  const cartera = datos.filter((d) => d.tipo === "cartera");
+  const evaluacion = datos.filter((d) => d.tipo === "evaluacion");
+  const ha = (xs: typeof datos) => xs.reduce((s, d) => s + d.lote.hectareas, 0).toLocaleString("es-AR");
+
+  return (
+    <section className="rounded-2xl border border-stone-200 bg-white p-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-semibold text-stone-900">Dónde está tu plata</h2>
+          <p className="text-sm text-stone-500">Los lotes que ya financiaste y los que estás evaluando, sobre imagen satelital.</p>
+        </div>
+        <div className="flex flex-wrap gap-4 text-sm text-stone-600">
+          <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> En tu cartera · {cartera.length} lote(s) · {ha(cartera)} ha</span>
+          <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-sky-500" /> En evaluación · {evaluacion.length} lote(s) · {ha(evaluacion)} ha</span>
+        </div>
+      </div>
+      <div className="mt-4">
+        <MapaMisLotes lotes={datos.map((d) => d.lote)} alto={380} etiqueta="Mapa de los lotes de la cartera" />
+      </div>
+    </section>
   );
 }
