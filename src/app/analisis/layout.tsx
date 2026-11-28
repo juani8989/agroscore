@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Satellite } from "lucide-react";
+import { BotonVolver } from "@/components/BotonVolver";
 
 export default function AnalisisLayout({ children }: LayoutProps<"/analisis">) {
   return (
@@ -14,7 +15,10 @@ export default function AnalisisLayout({ children }: LayoutProps<"/analisis">) {
               Análisis satelital
             </Link>
           </div>
-          <span className="hidden text-xs text-stone-500 sm:block">Datos de demo · Sentinel-1/2, Copernicus DEM, ERA5, ECMWF, NOAA</span>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-xs text-stone-500 lg:block">Datos de demo · Sentinel-1/2, Copernicus DEM, ERA5, ECMWF, NOAA</span>
+            <BotonVolver />
+          </div>
         </div>
       </header>
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</div>
