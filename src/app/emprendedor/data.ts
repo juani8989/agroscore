@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getPerfil } from "@/lib/auth";
+import { esLoteVisible, sinLotesOcultos } from "@/lib/lotesVisibles";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -29,7 +30,11 @@ export async function getMiPerfil() {
   const fondos: any[] = (pro?.origen_fondos ?? []).sort((a: any, b: any) => a.created_at.localeCompare(b.created_at));
   const antecedentes: any[] = (emp?.antecedentes ?? []).sort((a: any, b: any) => a.campania.localeCompare(b.campania));
 
-  const lotes: any[] = (pro?.lotes ?? []).sort((a: any, b: any) => a.created_at.localeCompare(b.created_at));
+  const todosLotes: any[] = (pro?.lotes ?? []).sort((a: any, b: any) => a.created_at.localeCompare(b.created_at));
+  // Solo los lotes cotejados con catastro; los demás quedan en la base pero no se muestran
+  const lotes = todosLotes.filter(esLoteVisible);
+  const ocultos = todosLotes.filter((l) => !esLoteVisible(l)).map((l) => l.nombre);
+  if (score?.recomendaciones) score.recomendaciones = sinLotesOcultos(score.recomendaciones, ocultos);
 
   return { perfil, emp, pro, sol, score, decisiones, plan, fondos, antecedentes, lotes };
 }

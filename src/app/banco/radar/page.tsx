@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { esLoteVisible } from "@/lib/lotesVisibles";
 import { AlertTriangle, Radar as RadarIcon, SearchCheck, Satellite, Sprout, Star, Target, Waves, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -42,7 +43,7 @@ async function Radar({ searchParams }: { searchParams: Promise<{ tam?: string }>
   const [{ data: filas }, { data: fondos }, { data: lotes }, { data: analisis }, { data: pi }] = await Promise.all([
     supabase.from("ranking").select("*"),
     supabase.from("origen_fondos").select("monto, estado_verificacion, proyectos(solicitudes(id))"),
-    supabase.from("lotes").select("id, hectareas, proyectos(solicitudes(id))"),
+    supabase.from("lotes").select("id, nombre, hectareas, proyectos(solicitudes(id))"),
     supabase.from("lote_analisis_ultimo").select("lote_id, coincide_declarado, categoria_riesgo"),
     supabase.from("perfil_inversor").select("*").eq("id", yo.id).maybeSingle(),
   ]);
@@ -63,7 +64,7 @@ async function Radar({ searchParams }: { searchParams: Promise<{ tam?: string }>
   }
   for (const [id, x] of datos) x.verificadoPct = x.fondosTotal ? Math.round(((verif.get(id) ?? 0) / x.fondosTotal) * 100) : null;
   const porLote = new Map(((analisis ?? []) as any[]).map((a) => [a.lote_id, a]));
-  for (const l of (lotes ?? []) as any[]) {
+  for (const l of ((lotes ?? []) as any[]).filter(esLoteVisible)) {
     for (const s of l.proyectos?.solicitudes ?? []) {
       const x = d(s.id);
       x.ha += Number(l.hectareas);

@@ -6,6 +6,7 @@ import { ACTIVIDADES, ESTADO_BARRA, ESTADO_SOLICITUD, millones, pesos } from "@/
 import { CategoriaBadge } from "@/components/Badges";
 import type { EstadoSolicitud, FilaRanking } from "@/lib/types";
 import { MapaCartera, VerEnMapa, type LoteCartera } from "@/components/satelital/MapaCartera";
+import { esLoteVisible } from "@/lib/lotesVisibles";
 
 export default function CarteraPage() {
   return (
@@ -171,7 +172,7 @@ const EN_EVALUACION: EstadoSolicitud[] = ["pendiente", "en_revision", "info_requ
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function lotesDeCartera(lotes: any[], filas: FilaRanking[]): LoteCartera[] {
   const out: LoteCartera[] = [];
-  for (const l of lotes) {
+  for (const l of lotes.filter(esLoteVisible)) {
     const pro = Array.isArray(l.solicitudes) ? l.solicitudes[0] : l.solicitudes;
     const sol = pro?.solicitudes?.[0];
     const fila = filas.find((f) => f.solicitud_id === sol?.id);

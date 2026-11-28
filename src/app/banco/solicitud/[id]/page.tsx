@@ -18,6 +18,7 @@ import { DecisionForm } from "./DecisionForm";
 import { linksComprobantes } from "@/lib/comprobantes";
 import { Timeline, type ItemActividad } from "@/components/Timeline";
 import type { Categoria, Desglose, EstadoVerificacion, Lote, Recomendacion } from "@/lib/types";
+import { esLoteVisible, sinLotesOcultos } from "@/lib/lotesVisibles";
 
 // El análisis de lotes llama a varias APIs externas: le damos hasta 60 s a las Server Actions de esta página
 export const maxDuration = 60;
@@ -79,7 +80,14 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
 
   // Lotes en consulta aparte: si la migración de lotes todavía no corrió, la ficha sigue andando sin ellos.
   const { data: lotesData } = await supabase.from("lotes").select("*").eq("proyecto_id", pro.id).order("hectareas", { ascending: false });
-  const lotes = (lotesData ?? []) as Lote[];
+  const todosLotes = (lotesData ?? []) as Lote[];
+  // Solo los lotes cotejados con catastro; el resto queda en la base pero no se muestra
+  const lotes = todosLotes.filter(esLoteVisible);
+  const ocultos = todosLotes.filter((l) => !esLoteVisible(l)).map((l) => l.nombre);
+  if (score) {
+    score.recomendaciones = sinLotesOcultos(score.recomendaciones ?? [], ocultos);
+    if (score.ajustes_satelitales) score.ajustes_satelitales.items = sinLotesOcultos(score.ajustes_satelitales.items, ocultos);
+  }
   const { data: analisisData } = lotes.length
     ? await supabase.from("lote_analisis_ultimo").select("*").in("lote_id", lotes.map((l) => l.id))
     : { data: [] };
@@ -509,7 +517,7 @@ function ImpactoSatelital({ score }: { score: Score }) {
     <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-5">
       <h2 className="flex items-center gap-2 font-semibold text-stone-900"><Satellite className="h-5 w-5 text-sky-700" aria-hidden /> Verificación satelital</h2>
       <p className="text-xs text-stone-500">
-        {a.analizados} de {a.lotes} lote(s) analizados · lo declarado contrastado con Sentinel, relieve y clima
+        Lo declarado contrastado con Sentinel, relieve y clima
       </p>
       {a.analizados === 0 ? (
         <p className="mt-3 text-sm text-stone-600">Todavía sin análisis: el score usa sólo lo declarado. Usá “Analizar lotes” para constatarlo.</p>
