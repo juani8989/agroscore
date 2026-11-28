@@ -41,7 +41,9 @@
   "falso_color",
   "ndvi",
   "ndmi",
-  "agua"
+  "agua",
+  "area_color_real",
+  "region_color_real"
  ],
  "version": "2026.11-v1",
  "fecha": "2026-11-28",
@@ -1432,5 +1434,23 @@
    "nivel": "alta",
    "texto": "El satélite ve \"pastura / pastizal\" y se declaró \"Malbec en espaldera\""
   }
- ]
+ ],
+ "area": {
+  "bbox": [
+   -69.1760073627812,
+   -33.63665513085978,
+   -69.0639926372188,
+   -33.54334486914023
+  ],
+  "radioKm": 5
+ },
+ "region": {
+  "bbox": [
+   -69.66127913296879,
+   -34.04089515960574,
+   -68.57872086703122,
+   -33.13910484039427
+  ],
+  "radioKm": 50
+ }
 }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChipAnalizado, ChipRiesgo } from "@/components/satelital/Estado";
+import { Panorama } from "@/components/satelital/Ubicacion";
 import { lotesDemo, resultados } from "@/lib/satelital/lotesDemo";
 
 export const metadata = { title: "Análisis satelital · AgroScore" };
@@ -74,8 +75,12 @@ async function Indice() {
                 <Link
                   key={l.id}
                   href={`/analisis/${l.id}`}
-                  className="group rounded-2xl border-2 border-emerald-600/30 bg-white p-5 transition hover:border-emerald-600 hover:shadow-sm"
+                  className="group overflow-hidden rounded-2xl border-2 border-emerald-600/30 bg-white transition hover:border-emerald-600 hover:shadow-sm"
                 >
+                  <div className="max-h-40 overflow-hidden">
+                    <Panorama r={r} compacto />
+                  </div>
+                  <div className="p-5">
                   <div className="flex items-start justify-between gap-2">
                     <ChipAnalizado fecha={r.fecha} />
                     <ChipRiesgo nivel={r.riesgo.categoria} puntaje={r.riesgo.puntaje} />
@@ -105,6 +110,7 @@ async function Indice() {
                     </div>
                   </dl>
                   <p className="mt-4 text-sm font-medium text-campo-700">Ver tablero →</p>
+                  </div>
                 </Link>
               );
             })}

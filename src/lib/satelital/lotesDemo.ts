@@ -24,10 +24,14 @@ export type ResultadoGuardado = AnalisisLote & {
   proyecto: string;
   lote: { nombre: string; hectareas: number; uso_actual: string | null; provincia: string | null; lat: number | null; lng: number | null };
   imagenes: string[];
+  /** Recuadro del panorama del área (imagen area_color_real.png) */
+  area?: { bbox: [number, number, number, number]; radioKm: number };
+  /** Vista regional (~100 km, imagen region_color_real.png) */
+  region?: { bbox: [number, number, number, number]; radioKm: number };
 };
 
 export const slug = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const raiz = () => process.cwd();
 

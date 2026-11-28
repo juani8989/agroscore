@@ -15,7 +15,9 @@
   "falso_color",
   "ndvi",
   "ndmi",
-  "agua"
+  "agua",
+  "area_color_real",
+  "region_color_real"
  ],
  "version": "2026.11-v1",
  "fecha": "2026-11-28",
@@ -1452,5 +1454,23 @@
    "nivel": "media",
    "texto": "Sin polígono: el análisis usa un área aproximada alrededor del punto"
   }
- ]
+ ],
+ "area": {
+  "bbox": [
+   -58.11037228804122,
+   -29.262695161730008,
+   -57.989627711958775,
+   -29.157304838269994
+  ],
+  "radioKm": 5
+ },
+ "region": {
+  "bbox": [
+   -58.57350580261867,
+   -29.666935190475964,
+   -57.526494197381325,
+   -28.753064809524037
+  ],
+  "radioKm": 50
+ }
 }

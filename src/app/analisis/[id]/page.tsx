@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BarraComponente, BarrasTiempo, COLOR, Comparacion, Leyenda, MapaGrilla, Medidor, SerieLinea } from "@/components/satelital/Graficos";
 import { ChipAnalizado, ChipRiesgo } from "@/components/satelital/Estado";
+import { Ubicacion } from "@/components/satelital/Ubicacion";
 import { FILTROS_RGB, INDICES, type FiltroId } from "@/lib/satelital/indices";
 import { resultado, type ResultadoGuardado } from "@/lib/satelital/lotesDemo";
 
@@ -156,6 +157,7 @@ function Resumen({ r }: { r: ResultadoGuardado }) {
   const s = r.satelite;
   return (
     <div className="space-y-6">
+      <Ubicacion r={r} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Cultivo detectado" valor={s?.fenologia?.clase ?? "—"} detalle={s?.fenologia ? (s.fenologia.coincideConDeclarado ? "✓ coincide con lo declarado" : "✗ no coincide con lo declarado") : undefined} />
         <Kpi label="Vigor (NDVI hoy)" valor={s ? String(s.crecimiento.ndviActual) : "—"} detalle={s ? `${s.crecimiento.estado}${s.crecimiento.anomalia != null ? ` · ${s.crecimiento.anomalia >= 0 ? "+" : ""}${s.crecimiento.anomalia} vs año anterior` : ""}` : undefined} />
