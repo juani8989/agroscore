@@ -41,13 +41,21 @@ export type AnalisisLote = {
     fenologia: Fenologia | null;
     crecimiento: Crecimiento;
     historialAgua: HistorialAgua | null;
+    /** Serie Sentinel-2 por fecha despejada (para la curva de vegetación y humedad) */
+    serie: { fecha: string; ndvi: number; evi?: number; ndre?: number; ndmi?: number; mndwi?: number; bsi?: number; aguaPct: number }[];
+    /** % del lote con agua según radar Sentinel-1 */
+    serieRadar: { fecha: string; aguaPct: number }[];
   };
+  poligono: Poligono;
   alertas: Alerta[];
 };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+const r2 = <T extends number | undefined>(x: T) => (x == null ? undefined : Math.round(x * 100) / 100) as T;
 
-export async function analizarLote(lote: LoteEntrada, hoy = new Date()): Promise<AnalisisLote> {
+export type Paso = "terreno y clima" | "Sentinel-2 (vegetación)" | "Sentinel-1 (agua por radar)" | "riesgo y alertas";
+
+export async function analizarLote(lote: LoteEntrada, hoy = new Date(), onPaso?: (paso: Paso) => void): Promise<AnalisisLote> {
   let poligono = lote.poligono;
   const aproximado = !poligono;
   if (!poligono) {
@@ -56,16 +64,17 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date()): Promise
   }
   const [lng, lat] = centroide(poligono);
 
+  onPaso?.("terreno y clima");
   const [terreno, clima] = await Promise.all([analizarTerreno(poligono), analizarClima(lat, lng, hoy)]);
 
   let satelite: AnalisisLote["satelite"] = null;
   if (copernicusConfigurado()) {
     const haceUnAnio = new Date(hoy.getTime() - 400 * 86400_000);
     const haceTres = new Date(hoy.getTime() - 3 * 365 * 86400_000);
-    const [obs, radar] = await Promise.all([
-      serieSentinel2(poligono, iso(haceUnAnio), iso(hoy)),
-      serieAguaRadar(poligono, iso(haceTres), iso(hoy)).catch(() => []),
-    ]);
+    onPaso?.("Sentinel-2 (vegetación)");
+    const obs = await serieSentinel2(poligono, iso(haceUnAnio), iso(hoy));
+    onPaso?.("Sentinel-1 (agua por radar)");
+    const radar = await serieAguaRadar(poligono, iso(haceTres), iso(hoy)).catch(() => []);
     if (obs.length > 0) {
       const historialAgua: HistorialAgua | null = radar.length
         ? { fechas: radar.length, fechasConAgua: radar.filter((r) => r.aguaPct > 5).length, maxPctAnegado: Math.max(...radar.map((r) => r.aguaPct)) }
@@ -75,10 +84,22 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date()): Promise
         fenologia: obs.length >= 8 ? clasificarCultivo(obs, lote.uso_actual) : null,
         crecimiento: crecimiento(obs),
         historialAgua,
+        serie: obs.map((o) => ({
+          fecha: o.desde,
+          ndvi: r2(o.indices.NDVI!.media),
+          evi: r2(o.indices.EVI?.media),
+          ndre: r2(o.indices.NDRE?.media),
+          ndmi: r2(o.indices.NDMI?.media),
+          mndwi: r2(o.indices.MNDWI?.media),
+          bsi: r2(o.indices.BSI?.media),
+          aguaPct: Math.round(o.aguaPct * 10) / 10,
+        })),
+        serieRadar: radar.map((r) => ({ fecha: r.desde, aguaPct: Math.round(r.aguaPct * 10) / 10 })),
       };
     }
   }
 
+  onPaso?.("riesgo y alertas");
   const riesgo = riesgoInundacion(terreno, clima, lote.hectareas, lote.provincia, satelite?.historialAgua ?? null);
   const haPoligono = Math.round(hectareas(poligono) * 10) / 10;
 
@@ -107,6 +128,7 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date()): Promise
     riesgo,
     riesgoHidrico: aRiesgoHidrico(riesgo),
     satelite,
+    poligono,
     alertas,
   };
 }

@@ -17,7 +17,7 @@ const FORECAST = "https://api.open-meteo.com/v1/forecast";
 const SEASONAL = "https://seasonal-api.open-meteo.com/v1/seasonal";
 const ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt";
 
-import { cache, fetchConReintento } from "./http";
+import { cacheDisco, fetchConReintento } from "./http";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const suma = (xs: (number | null)[]) => xs.reduce<number>((s, x) => s + (x ?? 0), 0);
@@ -72,28 +72,33 @@ export type Clima = {
   enso: Enso;
 };
 
-// La serie histórica de 10 años es la consulta más pesada: se cachea por celda de 0.25° (~25 km)
-const historico = cache<{ daily: { time: string[]; precipitation_sum: (number | null)[] } }>(24 * 3600_000);
+// Consultas a Open-Meteo reducidas al mínimo (3 por zona) y cacheadas en disco:
+//   1) Archive 2016 → ayer: de acá salen la normal 2016-2025 Y la lluvia de los últimos 90 días (caché 1 día)
+//   2) Forecast: lluvia 16 d + humedad de suelo (caché 6 h)
+//   3) Seasonal: ensamble ECMWF 90 d (caché 1 día)
+// Se pide por celda de 0.25° (la resolución de ERA5): lotes vecinos comparten las mismas consultas.
+const UN_DIA = 86400_000;
+type Diario = { daily: { time: string[]; precipitation_sum: (number | null)[] } };
+type Pronostico = { daily: { precipitation_sum: (number | null)[] }; hourly: { time: string[]; soil_moisture_9_to_27cm: (number | null)[]; soil_moisture_27_to_81cm: (number | null)[] } };
 
 export async function analizarClima(lat: number, lng: number, hoy = new Date()): Promise<Clima> {
-  const ll = `latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}`;
-  const hace90 = new Date(hoy.getTime() - 90 * 86400_000);
-  const ayer = new Date(hoy.getTime() - 2 * 86400_000); // ERA5 tiene ~2 días de demora
-  const en90 = new Date(hoy.getTime() + 90 * 86400_000);
+  const cLat = (Math.round(lat * 4) / 4).toFixed(2), cLng = (Math.round(lng * 4) / 4).toFixed(2);
+  const ll = `latitude=${cLat}&longitude=${cLng}`;
+  const hace90 = new Date(hoy.getTime() - 90 * UN_DIA);
+  const ayer = new Date(hoy.getTime() - 2 * UN_DIA); // ERA5 tiene ~2 días de demora
+  const en90 = new Date(hoy.getTime() + 90 * UN_DIA);
+  const dia = iso(hoy);
 
-  const [hist, reciente, pron, estacional, e] = await Promise.all([
-    historico(`${Math.round(lat * 4) / 4},${Math.round(lng * 4) / 4}`, () =>
-      json(`${ARCHIVE}?latitude=${(Math.round(lat * 4) / 4).toFixed(2)}&longitude=${(Math.round(lng * 4) / 4).toFixed(2)}&start_date=2016-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=auto`),
-    ),
-    json<{ daily: { precipitation_sum: (number | null)[] } }>(
-      `${ARCHIVE}?${ll}&start_date=${iso(hace90)}&end_date=${iso(ayer)}&daily=precipitation_sum&timezone=auto`,
-    ),
-    json<{ daily: { precipitation_sum: (number | null)[] }; hourly: { time: string[]; soil_moisture_9_to_27cm: (number | null)[]; soil_moisture_27_to_81cm: (number | null)[] } }>(
-      `${FORECAST}?${ll}&daily=precipitation_sum&hourly=soil_moisture_9_to_27cm,soil_moisture_27_to_81cm&forecast_days=16&timezone=auto`,
-    ),
-    json<{ daily: Record<string, (number | null)[]> }>(`${SEASONAL}?${ll}&daily=precipitation_sum&forecast_days=90`).catch(() => null),
+  const [hist, pron, estacional, e] = await Promise.all([
+    cacheDisco(`archive:${ll}:${dia}`, UN_DIA, () =>
+      json<Diario>(`${ARCHIVE}?${ll}&start_date=2016-01-01&end_date=${iso(ayer)}&daily=precipitation_sum&timezone=auto`)),
+    cacheDisco(`forecast:${ll}:${hoy.toISOString().slice(0, 13)}`, 6 * 3600_000, () =>
+      json<Pronostico>(`${FORECAST}?${ll}&daily=precipitation_sum&hourly=soil_moisture_9_to_27cm,soil_moisture_27_to_81cm&forecast_days=16&timezone=auto`)),
+    cacheDisco(`seasonal:${ll}:${dia}`, UN_DIA, () =>
+      json<{ daily: Record<string, (number | null)[]> }>(`${SEASONAL}?${ll}&daily=precipitation_sum&forecast_days=90`)).catch(() => null),
     enso(),
   ]);
+  const reciente = { daily: { precipitation_sum: hist.daily.time.map((t, i) => (t >= iso(hace90) ? hist.daily.precipitation_sum[i] : 0)) } };
 
   // Normal climatológica para una ventana de día-del-año (promedio de los 10 años)
   const normal = (desde: Date, hasta: Date) => {
@@ -103,7 +108,8 @@ export async function analizarClima(lat: number, lng: number, hoy = new Date()):
       const x = Number(t.slice(5, 7)) * 100 + Number(t.slice(8, 10));
       return a <= b ? x >= a && x <= b : x >= a || x <= b;
     };
-    return suma(hist.daily.time.map((t, i) => (enVentana(t) ? hist.daily.precipitation_sum[i] : 0))) / 10;
+    // Normal: sólo años completos 2016-2025
+    return suma(hist.daily.time.map((t, i) => (t < "2026" && enVentana(t) ? hist.daily.precipitation_sum[i] : 0))) / 10;
   };
 
   const lluvia90d = suma(reciente.daily.precipitation_sum);

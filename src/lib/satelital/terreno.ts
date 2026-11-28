@@ -19,11 +19,17 @@
 // Copernicus se puede pasar a DEM GLO-30 (30 m).
 // =====================================================================
 import { bbox, dentro, expandir, grilla, type Poligono } from "./geo";
-import { fetchConReintento } from "./http";
+import { cacheDisco, fetchConReintento } from "./http";
 
 const ELEV_URL = "https://api.open-meteo.com/v1/elevation";
 
-async function elevaciones(puntos: [number, number][]): Promise<number[]> {
+const UN_ANIO = 365 * 86400_000;
+
+// La elevación no cambia: se cachea en disco por grilla
+const elevaciones = (puntos: [number, number][]) =>
+  cacheDisco(`elev:${puntos.map((p) => p.map((x) => x.toFixed(5)).join(",")).join(";")}`, UN_ANIO, () => elevacionesApi(puntos));
+
+async function elevacionesApi(puntos: [number, number][]): Promise<number[]> {
   const out: number[] = [];
   for (let i = 0; i < puntos.length; i += 100) {
     const lote = puntos.slice(i, i + 100);
@@ -47,6 +53,8 @@ export type Terreno = {
   esBajoSinSalida: boolean; // el lote contiene un sumidero (bajo/laguna)
   escorrentia: "baja" | "media" | "alta"; // velocidad con que el agua se va del lote
   celdaM: number; // tamaño de celda usado
+  /** Grilla para dibujar el relieve: n×n cotas (fila 0 = norte), celdas del lote y acumulación de flujo */
+  grilla: { n: number; z: number[]; lote: number[]; acum: number[]; hand: number[] };
 };
 
 // Vecinos D8: [di, dj, distancia relativa]
@@ -60,7 +68,7 @@ export async function analizarTerreno(poligono: Poligono, opciones?: { n?: numbe
   const [a, b, c, d] = bbox(poligono);
   const ladoM = Math.max((c - a) * 111_320 * Math.cos((((b + d) / 2) * Math.PI) / 180), (d - b) * 111_320);
   const bufferM = opciones?.bufferM ?? Math.max(1500, ladoM * 1.5);
-  const n = opciones?.n ?? 18;
+  const n = opciones?.n ?? 14; // 196 puntos = 2 consultas (cacheadas para siempre)
   const caja = expandir([a, b, c, d], bufferM);
   const { puntos, dx, dy } = grilla(caja, n);
   const z = await elevaciones(puntos);
@@ -169,5 +177,6 @@ export async function analizarTerreno(poligono: Poligono, opciones?: { n?: numbe
     // < 0.5 %: el agua queda; 0.5–3 %: escurre; > 3 %: escurre rápido (riesgo de erosión, no de anegamiento)
     escorrentia: pendienteMedia < 0.5 ? "baja" : pendienteMedia < 3 ? "media" : "alta",
     celdaM: Math.round((dx + dy) / 2),
+    grilla: { n, z, lote: delLote, acum, hand: hand.map((h) => Math.round(h * 10) / 10) },
   };
 }
