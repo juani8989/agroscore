@@ -8,6 +8,9 @@ import { CategoriaBadge, EstadoBadge, VerifBadge } from "@/components/Badges";
 import { analizarLotes, verificar } from "../../actions";
 import { ActionForm } from "@/components/ActionForm";
 import { AnalisisLote, type FilaAnalisis } from "./AnalisisLote";
+import { readdir } from "node:fs/promises";
+import path from "node:path";
+import { slug } from "@/lib/satelital/lotesDemo";
 import { DecisionForm } from "./DecisionForm";
 import { linksComprobantes } from "@/lib/comprobantes";
 import { Timeline, type ItemActividad } from "@/components/Timeline";
@@ -74,6 +77,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     ? await supabase.from("lote_analisis_ultimo").select("*").in("lote_id", lotes.map((l) => l.id))
     : { data: [] };
   const analisis = new Map(((analisisData ?? []) as FilaAnalisis[]).map((a) => [a.lote_id, a]));
+  // Lotes con tablero satelital completo (resultados guardados en data/analisis/<slug>.json)
+  const conTablero = new Set(
+    await readdir(path.join(process.cwd(), "data/analisis"))
+      .then((a) => a.filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")))
+      .catch(() => [] as string[]),
+  );
   const links = await linksComprobantes([...fondos.map((f) => f.comprobante_path), ...lotes.map((l) => (l as Lote & { comprobante_path?: string | null }).comprobante_path)]);
   const haLotes = lotes.reduce((a, l) => a + Number(l.hectareas), 0);
   const fin = new Date(sol.created_at);
@@ -353,6 +362,15 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                   </div>
 
                   {analisis.get(l.id) && <AnalisisLote a={analisis.get(l.id)!} />}
+                  {conTablero.has(slug(l.nombre)) && (
+                    <Link
+                      href={`/analisis/${slug(l.nombre)}`}
+                      className="mt-3 flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-800 hover:border-sky-400"
+                    >
+                      <span>🛰️ Ver análisis satelital completo</span>
+                      <span className="text-sky-600">imágenes Sentinel, NDVI, agua, terreno, clima →</span>
+                    </Link>
+                  )}
 
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <VerifBadge estado={l.estado_verificacion} />
