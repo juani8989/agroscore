@@ -59,7 +59,7 @@ async function Resumen() {
             {(["superadmin", "banco", "emprendedor"] as const).map((r) => (
               <li key={r} className="flex items-center justify-between text-sm">
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ROLES[r].className}`}>{ROLES[r].label}</span>
-                <span className="font-mono tabular-nums">{porRol(r)}</span>
+                <span className="tabular-nums tabular-nums">{porRol(r)}</span>
               </li>
             ))}
           </ul>
@@ -68,7 +68,7 @@ async function Resumen() {
             {estados.map((e) => (
               <li key={e} className="flex items-center justify-between text-sm">
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ESTADO_SOLICITUD[e].className}`}>{ESTADO_SOLICITUD[e].label}</span>
-                <span className="font-mono tabular-nums">{filas.filter((f) => f.estado === e).length}</span>
+                <span className="tabular-nums tabular-nums">{filas.filter((f) => f.estado === e).length}</span>
               </li>
             ))}
           </ul>
@@ -77,7 +77,7 @@ async function Resumen() {
             {cats.map((c) => (
               <div key={c} className="flex-1 rounded-lg bg-stone-50 p-2 text-center">
                 <p className="text-xs text-stone-500">{c}</p>
-                <p className="font-mono font-semibold">{filas.filter((f) => f.categoria === c).length}</p>
+                <p className="tabular-nums font-semibold">{filas.filter((f) => f.categoria === c).length}</p>
               </div>
             ))}
           </div>

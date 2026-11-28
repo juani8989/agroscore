@@ -15,7 +15,7 @@ export async function getMiPerfil() {
     .from("emprendedores")
     .select(
       `*, antecedentes(*),
-       proyectos(*, origen_fondos(*), solicitudes(*, scores(*), decisiones(*), plan_uso_fondos(*, rendiciones(*))))`,
+       proyectos(*, origen_fondos(*), lotes(*, lote_analisis(cultivo_detectado, coincide_declarado, created_at)), solicitudes(*, scores(*), decisiones(*), plan_uso_fondos(*, rendiciones(*))))`,
     )
     .eq("user_id", perfil.id)
     .maybeSingle();
@@ -29,7 +29,9 @@ export async function getMiPerfil() {
   const fondos: any[] = (pro?.origen_fondos ?? []).sort((a: any, b: any) => a.created_at.localeCompare(b.created_at));
   const antecedentes: any[] = (emp?.antecedentes ?? []).sort((a: any, b: any) => a.campania.localeCompare(b.campania));
 
-  return { perfil, emp, pro, sol, score, decisiones, plan, fondos, antecedentes };
+  const lotes: any[] = (pro?.lotes ?? []).sort((a: any, b: any) => a.created_at.localeCompare(b.created_at));
+
+  return { perfil, emp, pro, sol, score, decisiones, plan, fondos, antecedentes, lotes };
 }
 
 export type MiPerfil = Awaited<ReturnType<typeof getMiPerfil>>;

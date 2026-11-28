@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { ShieldCheck } from "lucide-react";
 
 // Login aparte para el equipo: sólo deja pasar cuentas con rol superadmin
 export function SuperadminLogin() {
@@ -42,7 +43,7 @@ export function SuperadminLogin() {
   return (
     <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl border border-stone-700 bg-stone-900 p-8 shadow-xl">
       <div className="text-center">
-        <p className="text-3xl">🛡️</p>
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-500/15 text-violet-300"><ShieldCheck className="h-7 w-7" aria-hidden /></span>
         <h1 className="mt-2 text-lg font-semibold text-white">Acceso superadmin</h1>
         <p className="text-sm text-stone-400">Sólo para el equipo de AgroScore</p>
       </div>

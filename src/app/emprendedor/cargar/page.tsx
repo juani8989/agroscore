@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { ACTIVIDADES, FUENTES, pesos } from "@/lib/format";
 import { ActionForm } from "@/components/ActionForm";
 import { VerifBadge } from "@/components/Badges";
@@ -79,7 +80,7 @@ async function Formularios() {
                   <span>
                     <strong>Campaña {a.campania}</strong> · {ACTIVIDADES[a.actividad]} ·{" "}
                     {a.resultado === "exitoso" ? "Exitosa" : a.resultado === "regular" ? "Regular" : "Pérdida"}
-                    {a.credito_monto != null && <> · crédito {pesos(Number(a.credito_monto))} {a.credito_devuelto ? "devuelto ✅" : "sin devolver"}</>}
+                    {a.credito_monto != null && <> · crédito {pesos(Number(a.credito_monto))} {a.credito_devuelto ? "devuelto" : "sin devolver"}</>}
                   </span>
                   <span className="flex items-center gap-2">
                     <VerifBadge estado={a.estado_verificacion} />
@@ -118,9 +119,9 @@ async function Formularios() {
             <Campo l="Deudas actuales ($)"><input name="deudas_actuales" inputMode="numeric" defaultValue={pro?.deudas_actuales ?? ""} className={input} /></Campo>
             <Campo l="Capital propio que aportás ($)"><input name="capital_propio" inputMode="numeric" defaultValue={pro?.capital_propio ?? ""} className={input} /></Campo>
             <Campo l="Ingresos esperados con el proyecto ($)"><input name="proyeccion_ingresos" inputMode="numeric" defaultValue={pro?.proyeccion_ingresos ?? ""} className={input} /></Campo>
-            <div className="flex items-end gap-4 pb-2 text-sm text-stone-700">
-              <label className="flex items-center gap-2"><input type="checkbox" name="tiene_riego" defaultChecked={!!pro?.tiene_riego} /> Tengo riego</label>
-              <label className="flex items-center gap-2"><input type="checkbox" name="tiene_seguro" defaultChecked={!!pro?.tiene_seguro} /> Tengo seguro agrícola</label>
+            <div className="flex flex-col justify-end gap-2 pb-1 text-sm text-stone-700">
+              <label className="flex items-center gap-2 whitespace-nowrap"><input type="checkbox" name="tiene_riego" defaultChecked={!!pro?.tiene_riego} /> Tengo riego</label>
+              <label className="flex items-center gap-2 whitespace-nowrap"><input type="checkbox" name="tiene_seguro" defaultChecked={!!pro?.tiene_seguro} /> Tengo seguro agrícola</label>
             </div>
             <div className="md:col-span-3">
               <Campo l="Tu propuesta: qué vas a hacer y cómo devolvés el crédito">
@@ -151,9 +152,9 @@ async function Formularios() {
                     </span>
                   </div>
                   {f.estado_verificacion === "declarado" && (
-                    <ActionForm action={subirComprobante} boton="Subir comprobante" botonClass="rounded-md bg-sky-700 px-3 py-1 text-xs font-medium text-white hover:bg-sky-800" className="mt-2 flex flex-wrap items-center gap-2">
+                    <ActionForm action={subirComprobante} boton="Subir comprobante" botonClass="rounded-md bg-campo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-campo-700" className="mt-2 flex flex-wrap items-center gap-2">
                       <input type="hidden" name="id" value={f.id} />
-                      <input type="file" name="comprobante" required accept=".pdf,image/*" className="text-xs" />
+                      <input type="file" name="comprobante" required accept=".pdf,image/*" className="text-sm text-stone-600 file:mr-3 file:rounded-md file:border-0 file:bg-campo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-campo-700 hover:file:bg-campo-100" />
                     </ActionForm>
                   )}
                 </li>
@@ -170,7 +171,7 @@ async function Formularios() {
             <Campo l="Monto ($) *"><input name="monto" required inputMode="numeric" className={input} /></Campo>
             <Campo l="Fecha"><input name="fecha" type="date" className={input} /></Campo>
             <div className="md:col-span-4">
-              <Campo l="Comprobante (PDF o foto, hasta 4 MB)"><input type="file" name="comprobante" accept=".pdf,image/*" className="text-sm" /></Campo>
+              <Campo l="Comprobante (PDF o foto, hasta 4 MB)"><input type="file" name="comprobante" accept=".pdf,image/*" className="text-sm text-stone-600 file:mr-3 file:rounded-md file:border-0 file:bg-campo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-campo-700 hover:file:bg-campo-100" /></Campo>
             </div>
           </ActionForm>
         </Seccion>
@@ -193,7 +194,7 @@ async function Formularios() {
           {sol && (
             <p className="mb-3 text-sm">
               Asignado <strong>{pesos(totalPlan)}</strong> de {pesos(Number(sol.monto))}{" "}
-              {totalPlan >= Number(sol.monto) ? <span className="text-campo-700">✅ completo</span> : <span className="text-amber-700">· faltan {pesos(Number(sol.monto) - totalPlan)}</span>}
+              {totalPlan >= Number(sol.monto) ? <span className="inline-flex items-center gap-1 text-campo-700"><CheckCircle2 className="h-4 w-4" aria-hidden /> completo</span> : <span className="text-amber-700">· faltan {pesos(Number(sol.monto) - totalPlan)}</span>}
             </p>
           )}
           {plan.length > 0 && (

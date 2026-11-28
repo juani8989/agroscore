@@ -5,9 +5,10 @@ export default function BancoLayout({ children }: LayoutProps<"/banco">) {
     <div className="flex flex-1 flex-col">
       <AppHeader
         inicio="/banco"
-        etiqueta="Panel banco"
+        etiqueta="Panel inversor"
+        tono="azul"
         tabs={[
-          { href: "/banco/radar", label: "📡 Radar" },
+          { href: "/banco/radar", label: "Radar" },
           { href: "/banco", label: "Ranking", exacto: true },
           { href: "/banco/historial", label: "Historial" },
           { href: "/banco/cartera", label: "Cartera" },

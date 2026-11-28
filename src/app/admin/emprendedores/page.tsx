@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import { Check, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireSuperadmin } from "@/lib/auth";
-import { ACTIVIDADES, pesos } from "@/lib/format";
+import { ACTIVIDADES, barraColor, pesos } from "@/lib/format";
 import { CategoriaBadge, EstadoBadge } from "@/components/Badges";
 import { ActionForm } from "@/components/ActionForm";
 import { eliminarEmprendedor } from "../actions";
@@ -71,24 +72,24 @@ async function Lista() {
                 </p>
                 <p className="mt-1 text-xs">
                   {e.user_id ? (
-                    <span className="text-campo-700">👤 {emailDe.get(e.user_id) ?? "usuario vinculado"}</span>
+                    <span className="inline-flex items-center gap-1 text-campo-700"><UserRound className="h-3.5 w-3.5" aria-hidden /> {emailDe.get(e.user_id) ?? "usuario vinculado"}</span>
                   ) : (
-                    <span className="text-amber-700">Sin usuario (dato de demo) · vinculalo desde Usuarios</span>
+                    <span className="text-stone-400">Sin usuario vinculado · dato de demo</span>
                   )}
                 </p>
               </div>
               <div className="flex items-center gap-3">
                 <div className="text-right">
                   <p className="text-xs text-stone-500">Perfil completo</p>
-                  <p className="font-mono text-xl font-semibold">{pct}%</p>
+                  <p className="text-xl font-semibold tabular-nums">{pct}%</p>
                 </div>
-                {score && <span className="font-mono text-lg">{score.total}</span>}
+                {score && <span className="text-lg font-semibold tabular-nums">{score.total}</span>}
                 <CategoriaBadge categoria={score?.categoria ?? null} />
               </div>
             </div>
 
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-100">
-              <div className="h-full rounded-full bg-campo-500" style={{ width: `${pct}%` }} />
+              <div className={`h-full rounded-full ${barraColor(pct)}`} style={{ width: `${pct}%` }} />
             </div>
 
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -97,7 +98,7 @@ async function Lista() {
                   key={c.t}
                   className={`rounded-full px-2 py-0.5 text-xs ${c.ok ? "bg-campo-50 text-campo-700" : "bg-stone-100 text-stone-400 line-through"}`}
                 >
-                  {c.ok ? "✓" : "✗"} {c.t}
+                  {c.ok ? <Check className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden /> : <X className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden />}{c.t}
                 </span>
               ))}
             </div>
@@ -110,10 +111,10 @@ async function Lista() {
               )}
               <ActionForm
                 action={eliminarEmprendedor}
-                boton="Eliminar emprendedor"
+                boton="Eliminar"
                 confirmar={`¿Eliminar a ${e.nombre} con su proyecto, fondos, solicitud y score? No se puede deshacer.`}
-                botonClass="rounded-md border border-red-300 bg-white px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
-                className="flex items-center gap-2"
+                botonClass="rounded-md px-3 py-1.5 text-sm text-stone-500 hover:bg-red-50 hover:text-red-700"
+                className="ml-auto flex items-center gap-2"
               >
                 <input type="hidden" name="id" value={e.id} />
               </ActionForm>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Landmark, Sprout } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -9,10 +10,10 @@ type Tipo = "banco" | "emprendedor";
 
 const TEMAS: Record<
   Tipo,
-  { icono: string; titulo: string; bajada: string; boton: string; foco: string; tab: string; destino: string; otro: { href: string; texto: string } }
+  { icono: React.ReactNode; titulo: string; bajada: string; boton: string; foco: string; tab: string; destino: string; otro: { href: string; texto: string } }
 > = {
   banco: {
-    icono: "🏦",
+    icono: <Landmark className="h-7 w-7" aria-hidden />,
     titulo: "Acceso inversores y bancos",
     bajada: "Ranking de solicitudes, fichas verificables y cartera.",
     boton: "bg-sky-700 hover:bg-sky-800",
@@ -22,7 +23,7 @@ const TEMAS: Record<
     otro: { href: "/login/emprendedor", texto: "¿Sos emprendedor o productor? Entrá acá" },
   },
   emprendedor: {
-    icono: "🌱",
+    icono: <Sprout className="h-7 w-7" aria-hidden />,
     titulo: "Acceso emprendedores y productores",
     bajada: "Cargá tu proyecto, mostrá de dónde vienen tus fondos y mirá tu score.",
     boton: "bg-campo-600 hover:bg-campo-700",
@@ -101,7 +102,7 @@ export function LoginForm({ tipo }: { tipo: Tipo }) {
   return (
     <div className="w-full max-w-md">
       <div className="mb-6 text-center">
-        <p className="text-4xl">{t.icono}</p>
+        <span className={`mx-auto grid h-14 w-14 place-items-center rounded-2xl ${tipo === "banco" ? "bg-sky-100 text-sky-700" : "bg-campo-100 text-campo-700"}`}>{t.icono}</span>
         <h1 className="mt-2 text-2xl font-semibold text-stone-900">{t.titulo}</h1>
         <p className="mt-1 text-stone-500">{t.bajada}</p>
       </div>

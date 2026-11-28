@@ -1,3 +1,4 @@
+import { AlertTriangle, Check, OctagonX, Satellite } from "lucide-react";
 import type { Clima } from "@/lib/satelital/clima";
 import { CULTIVO, nombreCultivo, type Clase } from "@/lib/satelital/fenologia";
 import type { Terreno } from "@/lib/satelital/terreno";
@@ -35,8 +36,8 @@ export function AnalisisLote({ a }: { a: FilaAnalisis }) {
   return (
     <div className={`mt-3 rounded-lg ${c.fondo} p-3`}>
       <div className="flex items-center justify-between gap-2">
-        <p className={`text-xs font-semibold uppercase tracking-wide ${c.texto}`}>🛰️ Riesgo de inundación</p>
-        <p className={`font-mono text-sm font-semibold ${c.texto}`}>
+        <p className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${c.texto}`}><Satellite className="h-4 w-4" aria-hidden /> Riesgo de inundación</p>
+        <p className={`text-sm font-semibold ${c.texto}`}>
           {a.riesgo_inundacion}/100 · {a.categoria_riesgo.toUpperCase()}
         </p>
       </div>
@@ -70,7 +71,7 @@ export function AnalisisLote({ a }: { a: FilaAnalisis }) {
               className={`text-right font-medium ${a.coincide_declarado === false ? "text-red-700" : ""}`}
               title={CULTIVO[a.cultivo_detectado as Clase]?.explicacion}
             >
-              {nombreCultivo(a.cultivo_detectado)}{a.coincide_declarado === false ? " ≠ declarado" : a.coincide_declarado ? " ✓" : ""}
+              {nombreCultivo(a.cultivo_detectado)}{a.coincide_declarado === false ? " ≠ declarado" : a.coincide_declarado ? <Check className="ml-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> : null}
             </span>
           </>
         )}
@@ -91,7 +92,7 @@ export function AnalisisLote({ a }: { a: FilaAnalisis }) {
       )}
       {a.alertas.filter((x) => !x.texto.startsWith("Riesgo de inundación")).map((x) => (
         <p key={x.texto} className={`mt-1 text-xs font-medium ${x.nivel === "alta" ? "text-red-700" : "text-amber-800"}`}>
-          {x.nivel === "alta" ? "⛔" : "⚠️"} {x.texto}
+          {x.nivel === "alta" ? <OctagonX className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> : <AlertTriangle className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />}{x.texto}
         </p>
       ))}
       <p className="mt-2 text-[10px] text-stone-400">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Circle } from "lucide-react";
 import { ACCIONES, ESTADO_VERIF, fechaHora, pesos } from "@/lib/format";
 import type { EstadoVerificacion } from "@/lib/types";
 
@@ -19,12 +20,13 @@ export function Timeline({ items, conEmprendedor = true, linkBase = "/banco/soli
   return (
     <ol className="relative space-y-4 border-l-2 border-stone-100 pl-6">
       {items.map((a) => {
-        const acc = ACCIONES[a.accion] ?? { label: a.accion, icono: "•", className: "bg-stone-100 text-stone-700" };
+        const acc = ACCIONES[a.accion] ?? { label: a.accion, icono: Circle, className: "bg-stone-100 text-stone-700", color: "text-stone-400" };
+        const Icono = acc.icono;
         const d = a.detalle ?? {};
         return (
           <li key={a.id} className="relative">
             <span className="absolute -left-[33px] grid h-6 w-6 place-items-center rounded-full bg-white text-sm ring-2 ring-stone-100">
-              {acc.icono}
+              <Icono className={`h-4 w-4 ${acc.color}`} aria-hidden />
             </span>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${acc.className}`}>{acc.label}</span>

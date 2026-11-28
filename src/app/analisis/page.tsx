@@ -4,6 +4,7 @@ import { ChipAnalizado, ChipRiesgo } from "@/components/satelital/Estado";
 import { Panorama } from "@/components/satelital/Ubicacion";
 import { lotesDemo, resultados } from "@/lib/satelital/lotesDemo";
 import { nombreCultivo } from "@/lib/satelital/fenologia";
+import { Waves } from "lucide-react";
 
 export const metadata = { title: "Análisis satelital · AgroScore" };
 
@@ -43,8 +44,8 @@ async function Indice() {
 
       {enso && (
         <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-orange-200 bg-orange-50 p-5">
-          <div className="text-4xl" aria-hidden>
-            🌊
+          <div className="text-orange-600" aria-hidden>
+            <Waves className="h-10 w-10" />
           </div>
           <div className="flex-1">
             <p className="text-sm font-medium text-orange-900">Contexto climático</p>

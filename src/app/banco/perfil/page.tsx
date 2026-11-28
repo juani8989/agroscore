@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Target } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireBanco } from "@/lib/auth";
@@ -71,9 +72,9 @@ async function Perfil() {
           <div>
             <h2 className="mb-3 font-semibold text-stone-900">Qué buscás financiar</h2>
             <div className="grid gap-3 md:grid-cols-3">
-              <label className="block text-sm"><span className="mb-1 block text-stone-600">Capital disponible ($)</span><input name="capital_disponible" inputMode="numeric" defaultValue={p.capital_disponible ?? ""} className={input} /></label>
-              <label className="block text-sm"><span className="mb-1 block text-stone-600">Monto mínimo por proyecto ($)</span><input name="monto_min" inputMode="numeric" defaultValue={p.monto_min ?? ""} className={input} /></label>
-              <label className="block text-sm"><span className="mb-1 block text-stone-600">Monto máximo por proyecto ($)</span><input name="monto_max" inputMode="numeric" defaultValue={p.monto_max ?? ""} className={input} /></label>
+              <label className="block text-sm"><span className="mb-1 block text-stone-600">Capital disponible ($)</span><input name="capital_disponible" inputMode="numeric" defaultValue={p.capital_disponible != null ? Number(p.capital_disponible).toLocaleString("es-AR") : ""} className={input} /></label>
+              <label className="block text-sm"><span className="mb-1 block text-stone-600">Monto mínimo por proyecto ($)</span><input name="monto_min" inputMode="numeric" defaultValue={p.monto_min != null ? Number(p.monto_min).toLocaleString("es-AR") : ""} className={input} /></label>
+              <label className="block text-sm"><span className="mb-1 block text-stone-600">Monto máximo por proyecto ($)</span><input name="monto_max" inputMode="numeric" defaultValue={p.monto_max != null ? Number(p.monto_max).toLocaleString("es-AR") : ""} className={input} /></label>
               <label className="block text-sm"><span className="mb-1 block text-stone-600">Plazo máximo (meses)</span><input name="plazo_max_meses" type="number" min={1} defaultValue={p.plazo_max_meses ?? ""} className={input} /></label>
               <label className="block text-sm"><span className="mb-1 block text-stone-600">Score mínimo (0-1000)</span><input name="score_min" type="number" min={0} max={1000} defaultValue={p.score_min} className={input} /></label>
               <label className="block text-sm"><span className="mb-1 block text-stone-600">Tasa objetivo (TNA %)</span><input name="tasa_objetivo" inputMode="decimal" defaultValue={p.tasa_objetivo ?? ""} className={input} /></label>
@@ -136,7 +137,7 @@ async function Perfil() {
 
         <section className="rounded-2xl border border-stone-200 bg-white p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-stone-900">🎯 Oportunidades para vos</h2>
+            <h2 className="flex items-center gap-2 font-semibold text-stone-900"><Target className="h-5 w-5 text-sky-700" aria-hidden /> Oportunidades para vos</h2>
             <Link href="/banco/radar" className="text-xs text-sky-700 hover:underline">Ver radar →</Link>
           </div>
           <ul className="mt-3 space-y-3">
@@ -150,7 +151,7 @@ async function Perfil() {
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <ScoreBar score={f.score} />
                   <span className={`text-xs font-medium ${e.coincide ? "text-emerald-700" : "text-stone-500"}`}>
-                    {e.coincide ? "✓ Coincide" : `${e.cumple}/${e.total}`}
+                    {e.coincide ? "Coincide" : `${e.cumple}/${e.total}`}
                   </span>
                 </div>
                 {!e.coincide && <p className="mt-1 text-xs text-stone-400">No cumple: {e.faltan.join(", ")}</p>}

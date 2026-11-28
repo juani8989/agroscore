@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { Satellite } from "lucide-react";
 
 export default function AnalisisLayout({ children }: LayoutProps<"/analisis">) {
   return (
@@ -8,8 +9,9 @@ export default function AnalisisLayout({ children }: LayoutProps<"/analisis">) {
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
             <Logo href="/" />
-            <Link href="/analisis" className="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800">
-              🛰️ Análisis satelital
+            <Link href="/analisis" className="inline-flex items-center gap-1.5 rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800">
+              <Satellite className="h-4 w-4 text-sky-700" aria-hidden />
+              Análisis satelital
             </Link>
           </div>
           <span className="hidden text-xs text-stone-500 sm:block">Datos de demo · Sentinel-1/2, Copernicus DEM, ERA5, ECMWF, NOAA</span>
