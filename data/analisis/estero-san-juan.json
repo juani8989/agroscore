@@ -1451,5 +1451,39 @@
   "disponible": false,
   "fuente": "Catastro de Corrientes",
   "motivo": "La Dirección de Catastro de Corrientes no publica un geoservicio de parcelas."
+ },
+ "huella": {
+  "sistema": "Cría de búfalos en pastizal",
+  "base": "satélite",
+  "hectareas": 283.1,
+  "totalTco2e": 299,
+  "porHa": 1.05,
+  "desglose": [
+   {
+    "fuente": "Metano entérico de búfalos",
+    "tco2e": 252.5
+   },
+   {
+    "fuente": "Estiércol en pastoreo (CH4)",
+    "tco2e": 4.6
+   },
+   {
+    "fuente": "Orina y bosta en el suelo (N2O)",
+    "tco2e": 19
+   },
+   {
+    "fuente": "Gasoil y manejo de pasturas",
+    "tco2e": 22.6
+   }
+  ],
+  "intensidad": {
+   "valor": 17.57,
+   "unidad": "kg CO2e por kg de carne (peso vivo)"
+  },
+  "nivel": "medio",
+  "referencia": "Carne a pasto: ~12-25 kg CO2e/kg de peso vivo.",
+  "supuestos": [
+   "Carga estimada de 0.6 cabezas/ha → 170 cabezas (sin dato declarado)."
+  ]
  }
 }

@@ -7,6 +7,7 @@ import { Ubicacion } from "@/components/satelital/Ubicacion";
 import { FILTROS_RGB, INDICES, type FiltroId } from "@/lib/satelital/indices";
 import { resultado, type ResultadoGuardado } from "@/lib/satelital/lotesDemo";
 import { CULTIVO, nombreCultivo, type Clase } from "@/lib/satelital/fenologia";
+import { equivalencias } from "@/lib/satelital/carbono";
 
 const TABS = [
   { id: "resumen", label: "Resumen", icono: "📋" },
@@ -15,6 +16,7 @@ const TABS = [
   { id: "terreno", label: "Terreno y escorrentía", icono: "⛰️" },
   { id: "clima", label: "Clima y El Niño", icono: "🌧️" },
   { id: "riesgo", label: "Riesgo de inundación", icono: "🌊" },
+  { id: "carbono", label: "Huella de carbono", icono: "🌍" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -87,6 +89,7 @@ async function Tablero({ params, searchParams }: { params: Promise<{ id: string 
       {tab === "terreno" && <Terreno r={r} />}
       {tab === "clima" && <Clima r={r} />}
       {tab === "riesgo" && <Riesgo r={r} />}
+      {tab === "carbono" && <Carbono r={r} />}
 
       <p className="text-xs text-stone-400">
         Modelo {r.version} · análisis del {r.fecha} · {r.satelite ? `${r.satelite.observaciones} fechas Sentinel-2 despejadas` : "sin datos Sentinel"}
@@ -165,6 +168,19 @@ function Resumen({ r }: { r: ResultadoGuardado }) {
         <Kpi label="Humedad del suelo" valor={`${Math.round(r.clima.saturacion * 100)}%`} detalle="de saturación (0-81 cm)" />
         <Kpi label="Pendiente media" valor={`${r.terreno.pendienteMedia}%`} detalle={`escorrentía ${r.terreno.escorrentia}`} />
       </div>
+      {r.huella && (
+        <Link href={`/analisis/${r.id}?tab=carbono`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm hover:bg-stone-50">
+          <span>
+            🌍 Huella de carbono estimada:{" "}
+            <strong>
+              {r.huella.totalTco2e < 0 ? "captura " : ""}
+              {Math.abs(r.huella.totalTco2e).toLocaleString("es-AR")} t CO2e/año
+            </strong>{" "}
+            <span className="text-stone-500">({r.huella.porHa} t/ha · {r.huella.sistema})</span>
+          </span>
+          <span className="text-campo-700">Ver detalle →</span>
+        </Link>
+      )}
       <div className="grid gap-6 lg:grid-cols-2">
         <Tarjeta titulo="Alertas para el banco">
           <Alertas r={r} />
@@ -414,6 +430,71 @@ function Riesgo({ r }: { r: ResultadoGuardado }) {
       <Tarjeta titulo="Alertas">
         <Alertas r={r} />
       </Tarjeta>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- 7. Huella de carbono
+function Carbono({ r }: { r: ResultadoGuardado }) {
+  const h = r.huella;
+  if (!h) return <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-500">Sin estimación de huella para este lote.</p>;
+  const captura = h.totalTco2e < 0;
+  const eq = equivalencias(h.totalTco2e);
+  const max = Math.max(...h.desglose.map((d) => Math.abs(d.tco2e)), 1);
+  const color = { captura: "text-emerald-700", bajo: "text-emerald-700", medio: "text-amber-700", alto: "text-red-700" }[h.nivel];
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Kpi label={captura ? "Captura neta por año" : "Emisiones por año"} valor={`${Math.abs(h.totalTco2e).toLocaleString("es-AR")} t CO2e`} detalle={h.sistema} />
+        <Kpi label="Por hectárea" valor={`${h.porHa} t CO2e`} detalle={`${h.hectareas.toLocaleString("es-AR")} ha`} />
+        <Kpi label="Por unidad producida" valor={h.intensidad ? String(h.intensidad.valor).replace(".", ",") : "—"} detalle={h.intensidad?.unidad ?? "no aplica"} />
+        <div className="rounded-xl border border-stone-200 bg-white p-4">
+          <p className="text-xs text-stone-500">Nivel</p>
+          <p className={`mt-1 text-2xl font-semibold ${color}`}>{{ captura: "🌱 Captura CO2", bajo: "● Bajo", medio: "▲ Medio", alto: "◆ Alto" }[h.nivel]}</p>
+          <p className="mt-0.5 text-xs text-stone-500">por hectárea, vs otros sistemas</p>
+        </div>
+      </div>
+      <Tarjeta titulo={captura ? "De dónde sale la captura" : "De dónde salen las emisiones"} subtitulo="t CO2e por año · estimación IPCC 2019 Nivel 1 (± 40%)">
+        <ul className="space-y-3">
+          {h.desglose.map((d) => (
+            <li key={d.fuente}>
+              <div className="flex justify-between gap-3 text-sm">
+                <span className="text-stone-700">{d.fuente}</span>
+                <span className={`font-mono tabular-nums ${d.tco2e < 0 ? "text-emerald-700" : "text-stone-900"}`}>
+                  {d.tco2e > 0 ? "+" : ""}
+                  {d.tco2e.toLocaleString("es-AR")}
+                </span>
+              </div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-stone-100">
+                <div className="h-full rounded-full" style={{ width: `${(Math.abs(d.tco2e) / max) * 100}%`, background: d.tco2e < 0 ? "#0ca30c" : "#eb6834" }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3">
+          <Leyenda items={[{ color: "#eb6834", label: "Emite" }, { color: "#0ca30c", label: "Captura" }]} />
+        </div>
+      </Tarjeta>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Tarjeta titulo="Para dimensionarlo">
+          <p className="text-sm text-stone-700">
+            {captura ? "Captura" : "Emite"} por año lo mismo que <strong>{eq.autos.toLocaleString("es-AR")} autos</strong> en un año, o el consumo eléctrico de{" "}
+            <strong>{eq.hogares.toLocaleString("es-AR")} hogares</strong>.
+          </p>
+          <p className="mt-2 text-sm text-stone-600">{h.referencia}</p>
+        </Tarjeta>
+        <Tarjeta titulo="Supuestos">
+          <ul className="space-y-1 text-sm text-stone-700">
+            {h.supuestos.map((x) => (
+              <li key={x}>• {x}</li>
+            ))}
+            <li>• Sistema tomado de lo {h.base === "satélite" ? "detectado por satélite" : "declarado por el productor"}.</li>
+          </ul>
+        </Tarjeta>
+      </div>
+      <p className="text-xs text-stone-500">
+        Es una estimación para comparar proyectos y orientar financiamiento verde, no una certificación. Para un reporte formal se usa Nivel 2 con datos del productor (dosis, cabezas, rindes) y verificación de terceros.
+      </p>
     </div>
   );
 }

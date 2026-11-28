@@ -1463,5 +1463,37 @@
   "disponible": false,
   "fuente": "Catastro de Mendoza",
   "motivo": "IDEMendoza (ATM) comparte sus geoservicios de parcelas sólo con organismos adheridos."
+ },
+ "huella": {
+  "sistema": "Viñedo",
+  "base": "satélite",
+  "hectareas": 10.7,
+  "totalTco2e": 3,
+  "porHa": 0.27,
+  "desglose": [
+   {
+    "fuente": "Fertilizante nitrogenado (40 kg N/ha)",
+    "tco2e": 4.5
+   },
+   {
+    "fuente": "Gasoil (pulverizaciones, labores)",
+    "tco2e": 3.2
+   },
+   {
+    "fuente": "Bombeo para riego",
+    "tco2e": 1.6
+   },
+   {
+    "fuente": "Carbono en madera perenne y restos de poda",
+    "tco2e": -6.4
+   }
+  ],
+  "intensidad": {
+   "valor": 0.03,
+   "unidad": "kg CO2e por kg de uva"
+  },
+  "nivel": "bajo",
+  "referencia": "Uva para vino: ~0,1-0,3 kg CO2e/kg (sin contar bodega).",
+  "supuestos": []
  }
 }

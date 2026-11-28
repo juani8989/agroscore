@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { AnalisisLote } from "./analizar";
 import type { VerificacionCatastral } from "./catastro";
+import type { HuellaCarbono } from "./carbono";
 import { cuadradoDesde } from "./geo";
 
 export type LoteDemo = {
@@ -33,6 +34,8 @@ export type ResultadoGuardado = AnalisisLote & {
   region?: { bbox: [number, number, number, number]; radioKm: number };
   /** Contraste del polígono con el parcelario oficial */
   catastro?: VerificacionCatastral;
+  /** Huella de carbono estimada (IPCC Tier 1) */
+  huella?: HuellaCarbono | null;
 };
 
 export const slug = (s: string) =>

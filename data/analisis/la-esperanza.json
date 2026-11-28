@@ -1623,5 +1623,35 @@
   "valuacionFiscalProrrateada": 1342298362,
   "resultado": "varias_parcelas",
   "lectura": "El lote abarca 3 parcelas catastrales (la principal tiene el 63.2%). Pedir título o contrato de cada una."
+ },
+ "huella": {
+  "sistema": "Soja (siembra directa)",
+  "base": "satélite",
+  "hectareas": 119.6,
+  "totalTco2e": 55,
+  "porHa": 0.46,
+  "desglose": [
+   {
+    "fuente": "Gasoil de siembra, pulverización y cosecha (45 L/ha)",
+    "tco2e": 14.5
+   },
+   {
+    "fuente": "N2O de los rastrojos",
+    "tco2e": 28.9
+   },
+   {
+    "fuente": "Semilla y agroquímicos (fabricación)",
+    "tco2e": 12
+   }
+  ],
+  "intensidad": {
+   "valor": 0.14,
+   "unidad": "kg CO2e por kg de grano"
+  },
+  "nivel": "bajo",
+  "referencia": "Granos en Argentina con siembra directa: ~0,15-0,35 kg CO2e/kg.",
+  "supuestos": [
+   "Rinde de referencia 3.2 t/ha; siembra directa (sin quema ni cambio de uso del suelo)."
+  ]
  }
 }
