@@ -31,6 +31,52 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<LMap | null>(null);
   const [vista, setVista] = useState<"lote" | "region">("lote");
+  const caja = useRef<HTMLDivElement>(null);
+  const [grande, setGrande] = useState(false);
+  const [enFull, setEnFull] = useState(false);
+
+  // Al ampliar o achicar, Leaflet necesita recalcular su tamaño; en grande se habilita el zoom con la rueda
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m) return;
+    const t = setTimeout(() => {
+      m.invalidateSize();
+      if (grande) m.scrollWheelZoom.enable();
+      else m.scrollWheelZoom.disable();
+    }, 60);
+    document.body.style.overflow = grande ? "hidden" : "";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && !document.fullscreenElement && setGrande(false);
+    window.addEventListener("keydown", esc);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("keydown", esc);
+      document.body.style.overflow = "";
+    };
+  }, [grande]);
+
+  // Si el usuario sale de pantalla completa con Esc, volvemos al tamaño normal
+  useEffect(() => {
+    const salir = () => {
+      setEnFull(!!document.fullscreenElement);
+      if (!document.fullscreenElement) setGrande(false);
+      setTimeout(() => mapa.current?.invalidateSize(), 60);
+    };
+    document.addEventListener("fullscreenchange", salir);
+    return () => document.removeEventListener("fullscreenchange", salir);
+  }, []);
+
+  const pantallaCompleta = async () => {
+    setGrande(true);
+    try {
+      await caja.current?.requestFullscreen();
+    } catch {
+      // Sin Fullscreen API (p. ej. iPhone): queda ampliado a toda la ventana
+    }
+  };
+  const cerrar = async () => {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    setGrande(false);
+  };
 
   useEffect(() => {
     let cancelado = false;
@@ -89,8 +135,54 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-xl">
-      <div ref={div} style={{ height: alto }} className="w-full bg-stone-200" aria-label={`Mapa del lote ${nombre}`} />
+    <div
+      ref={caja}
+      className={grande ? "fixed inset-0 z-[2000] flex flex-col bg-stone-950 p-3 sm:p-5" : "relative overflow-hidden rounded-xl"}
+      role={grande ? "dialog" : undefined}
+      aria-label={grande ? `Mapa ampliado del lote ${nombre}` : undefined}
+    >
+      {grande && (
+        <div className="mb-3 flex items-center justify-between gap-3 text-white">
+          <div>
+            <p className="text-lg font-semibold">{nombre}</p>
+            <p className="text-xs text-stone-300">
+              Naranja: terreno declarado por el productor{parcelas.length ? " · Blanco punteado: catastro oficial" : ""} · Rueda del mouse para hacer zoom
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {!enFull && (
+              <button type="button" onClick={pantallaCompleta} className="rounded-md bg-white/10 px-3 py-1.5 text-sm hover:bg-white/20">
+                ⛶ Pantalla completa
+              </button>
+            )}
+            <button type="button" onClick={cerrar} className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-stone-900 hover:bg-stone-200">
+              ✕ Cerrar
+            </button>
+          </div>
+        </div>
+      )}
+      <div className={grande ? "relative flex-1 overflow-hidden rounded-xl" : "relative"}>
+      <div ref={div} style={{ height: grande ? "100%" : alto }} className="w-full bg-stone-200" aria-label={`Mapa del lote ${nombre}`} />
+      {!grande && (
+        <div className="absolute right-3 top-[60px] z-[1000] flex flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => setGrande(true)}
+            title="Ampliar el mapa a toda la ventana"
+            className="rounded-md bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-stone-800 shadow hover:bg-white"
+          >
+            ⤢ Ampliar
+          </button>
+          <button
+            type="button"
+            onClick={pantallaCompleta}
+            title="Ver el mapa en pantalla completa"
+            className="rounded-md bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-stone-800 shadow hover:bg-white"
+          >
+            ⛶ Pantalla completa
+          </button>
+        </div>
+      )}
       <div className="absolute bottom-3 left-1/2 z-[1000] flex -translate-x-1/2 gap-1 rounded-lg bg-white/95 p-1 text-xs font-medium shadow">
         {(["lote", "region"] as const).map((v) => (
           <button
@@ -102,6 +194,7 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
             {v === "lote" ? "Ver el lote" : "Ver la zona (~40 km)"}
           </button>
         ))}
+      </div>
       </div>
     </div>
   );
