@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AgroScore
 
-## Getting Started
+Plataforma de scoring y trazabilidad para emprendedores del agro. El emprendedor muestra
+de dónde viene (trayectoria, origen de fondos con comprobantes), dónde está y qué propone
+(plan de uso de fondos). Bancos e inversores ven un ranking por score y pueden constatar
+cada dato antes de financiar.
 
-First, run the development server:
+Aleph Hackathon · Track B: Finanzas · Entrega 18:00
+
+## Stack
+
+- Next.js (App Router) + TypeScript + Tailwind
+- Supabase (Postgres, Auth, Storage)
+- Deploy en Vercel
+
+## Arrancar
 
 ```bash
+git clone https://github.com/juani8989/agroscore.git
+cd agroscore
+npm install
+cp .env.example .env.local   # completar URL y anon key de Supabase
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrí http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estructura
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/` → páginas (App Router)
+- `src/lib/supabase/client.ts` → cliente Supabase para el navegador
+- `src/lib/supabase/server.ts` → cliente Supabase para el servidor
+- `supabase/migrations/` → SQL del esquema de la base
 
-## Learn More
+## Cómo trabajamos
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Cada uno en su rama (`feat/ranking-banco`, `feat/ficha-emprendedor`, …) y PR a `main`.
+- No commitear `.env.local`.
