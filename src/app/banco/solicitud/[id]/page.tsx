@@ -5,11 +5,16 @@ import { createClient } from "@/lib/supabase/server";
 import { requireBanco } from "@/lib/auth";
 import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, RIESGO_HIDRICO, TENENCIA, pesos } from "@/lib/format";
 import { CategoriaBadge, EstadoBadge, VerifBadge } from "@/components/Badges";
-import { verificar } from "../../actions";
+import { analizarLotes, verificar } from "../../actions";
+import { ActionForm } from "@/components/ActionForm";
+import { AnalisisLote, type FilaAnalisis } from "./AnalisisLote";
 import { DecisionForm } from "./DecisionForm";
 import { linksComprobantes } from "@/lib/comprobantes";
 import { Timeline, type ItemActividad } from "@/components/Timeline";
 import type { Categoria, Desglose, EstadoVerificacion, Lote, Recomendacion } from "@/lib/types";
+
+// El análisis de lotes llama a varias APIs externas: le damos hasta 60 s a las Server Actions de esta página
+export const maxDuration = 60;
 
 export default function FichaPage({ params }: PageProps<"/banco/solicitud/[id]">) {
   return (
@@ -65,6 +70,10 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   // Lotes en consulta aparte: si la migración de lotes todavía no corrió, la ficha sigue andando sin ellos.
   const { data: lotesData } = await supabase.from("lotes").select("*").eq("proyecto_id", pro.id).order("hectareas", { ascending: false });
   const lotes = (lotesData ?? []) as Lote[];
+  const { data: analisisData } = lotes.length
+    ? await supabase.from("lote_analisis_ultimo").select("*").in("lote_id", lotes.map((l) => l.id))
+    : { data: [] };
+  const analisis = new Map(((analisisData ?? []) as FilaAnalisis[]).map((a) => [a.lote_id, a]));
   const links = await linksComprobantes([...fondos.map((f) => f.comprobante_path), ...lotes.map((l) => (l as Lote & { comprobante_path?: string | null }).comprobante_path)]);
   const haLotes = lotes.reduce((a, l) => a + Number(l.hectareas), 0);
   const fin = new Date(sol.created_at);
@@ -278,10 +287,23 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                 <h2 className="font-semibold text-stone-900">🗺️ Lotes</h2>
                 <p className="text-xs text-stone-500">Dónde produce y con qué tenencia · el crédito termina en {fechaCorta(venceCredito)}</p>
               </div>
-              <p className="text-sm text-stone-600">
-                {lotes.length} lote(s) · {haLotes.toLocaleString("es-AR")} ha
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-stone-600">
+                  {lotes.length} lote(s) · {haLotes.toLocaleString("es-AR")} ha
+                </p>
+                <ActionForm
+                  action={analizarLotes}
+                  boton={analisis.size ? "🛰️ Actualizar análisis" : "🛰️ Analizar lotes"}
+                  botonClass="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <input type="hidden" name="solicitud_id" value={sol.id} />
+                </ActionForm>
+              </div>
             </div>
+            <p className="mt-1 text-xs text-stone-500">
+              Satélite, relieve y clima: el banco no depende sólo de lo que declara el productor sobre su tierra.
+            </p>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               {lotes.map((l) => (
                 <div key={l.id} className="rounded-lg border border-stone-200 p-3 text-sm">
@@ -329,6 +351,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                       )}
                     </div>
                   </div>
+
+                  {analisis.get(l.id) && <AnalisisLote a={analisis.get(l.id)!} />}
 
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <VerifBadge estado={l.estado_verificacion} />

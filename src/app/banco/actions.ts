@@ -59,3 +59,57 @@ export async function decidir(_prev: EstadoDecision, formData: FormData): Promis
   revalidatePath("/banco");
   return { ok: true, mensaje: "Decisión registrada." };
 }
+
+// Corre el análisis satelital / terreno / clima de todos los lotes de la solicitud y guarda el resultado.
+// Lo escribe el banco con su propia sesión (la política de lote_analisis le permite insertar).
+export async function analizarLotes(_p: EstadoDecision, formData: FormData): Promise<EstadoDecision> {
+  await requireBanco();
+  const supabase = await createClient();
+  const solicitudId = String(formData.get("solicitud_id"));
+  const { data: sol } = await supabase.from("solicitudes").select("proyecto_id").eq("id", solicitudId).single();
+  if (!sol) return { ok: false, mensaje: "No encontré la solicitud." };
+  const { data: lotes } = await supabase.from("lotes").select("*").eq("proyecto_id", sol.proyecto_id);
+  if (!lotes?.length) return { ok: false, mensaje: "Esta solicitud no tiene lotes cargados." };
+
+  const { analizarLote, VERSION_MODELO } = await import("@/lib/satelital/analizar");
+  // Tope de 45 s: las APIs abiertas pueden limitar consultas (429) y no queremos colgar la página
+  const tope = <T,>(p: Promise<T>) =>
+    Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("timeout")), 45_000))]);
+  const resultados = await Promise.allSettled(
+    lotes.map((l) =>
+      tope(analizarLote({
+        id: l.id, nombre: l.nombre, hectareas: Number(l.hectareas), provincia: l.provincia,
+        uso_actual: l.uso_actual, lat: l.lat == null ? null : Number(l.lat), lng: l.lng == null ? null : Number(l.lng),
+        poligono: l.poligono,
+      })),
+    ),
+  );
+
+  const filas = resultados.flatMap((r, i) =>
+    r.status === "fulfilled"
+      ? [{
+          lote_id: lotes[i].id,
+          version_modelo: VERSION_MODELO,
+          riesgo_inundacion: r.value.riesgo.puntaje,
+          categoria_riesgo: r.value.riesgo.categoria,
+          cultivo_detectado: r.value.satelite?.fenologia?.clase ?? null,
+          coincide_declarado: r.value.satelite?.fenologia?.coincideConDeclarado ?? null,
+          ndvi_actual: r.value.satelite?.crecimiento.ndviActual ?? null,
+          terreno: r.value.terreno,
+          clima: r.value.clima,
+          satelite: r.value.satelite,
+          factores: r.value.riesgo.factores,
+          alertas: r.value.alertas,
+        }]
+      : [],
+  );
+  const errores = resultados.filter((r) => r.status === "rejected").length;
+  if (filas.length) {
+    const { error } = await supabase.from("lote_analisis").insert(filas);
+    if (error) return { ok: false, mensaje: error.message };
+  }
+  revalidatePath(`/banco/solicitud/${solicitudId}`);
+  return filas.length
+    ? { ok: true, mensaje: `Analizados ${filas.length} lote(s)${errores ? ` · ${errores} con error (reintentá en un rato)` : ""}.` }
+    : { ok: false, mensaje: "Las APIs abiertas de clima y relieve están limitando consultas en este momento. Probá de nuevo en unos minutos." };
+}
