@@ -6,6 +6,7 @@ import { ChipAnalizado, ChipRiesgo } from "@/components/satelital/Estado";
 import { Ubicacion } from "@/components/satelital/Ubicacion";
 import { FILTROS_RGB, INDICES, type FiltroId } from "@/lib/satelital/indices";
 import { resultado, type ResultadoGuardado } from "@/lib/satelital/lotesDemo";
+import { CULTIVO, nombreCultivo, type Clase } from "@/lib/satelital/fenologia";
 
 const TABS = [
   { id: "resumen", label: "Resumen", icono: "📋" },
@@ -159,7 +160,7 @@ function Resumen({ r }: { r: ResultadoGuardado }) {
     <div className="space-y-6">
       <Ubicacion r={r} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Cultivo detectado" valor={s?.fenologia?.clase ?? "—"} detalle={s?.fenologia ? (s.fenologia.coincideConDeclarado ? "✓ coincide con lo declarado" : "✗ no coincide con lo declarado") : undefined} />
+        <Kpi label="Cultivo detectado" valor={s?.fenologia ? `${CULTIVO[s.fenologia.clase].icono} ${nombreCultivo(s.fenologia.clase)}` : "—"} detalle={s?.fenologia ? (s.fenologia.coincideConDeclarado ? "✓ coincide con lo declarado" : "✗ no coincide con lo declarado") : undefined} />
         <Kpi label="Vigor (NDVI hoy)" valor={s ? String(s.crecimiento.ndviActual) : "—"} detalle={s ? `${s.crecimiento.estado}${s.crecimiento.anomalia != null ? ` · ${s.crecimiento.anomalia >= 0 ? "+" : ""}${s.crecimiento.anomalia} vs año anterior` : ""}` : undefined} />
         <Kpi label="Humedad del suelo" valor={`${Math.round(r.clima.saturacion * 100)}%`} detalle="de saturación (0-81 cm)" />
         <Kpi label="Pendiente media" valor={`${r.terreno.pendienteMedia}%`} detalle={`escorrentía ${r.terreno.escorrentia}`} />
@@ -192,11 +193,12 @@ function Vegetacion({ r }: { r: ResultadoGuardado }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Cultivo detectado" valor={f?.clase ?? "—"} detalle={f ? `confianza ${f.confianza}` : "faltan fechas"} />
+        <Kpi label="Cultivo detectado" valor={f ? `${CULTIVO[f.clase].icono} ${nombreCultivo(f.clase)}` : "—"} detalle={f ? `confianza ${f.confianza}` : "faltan fechas"} />
         <Kpi label="Declarado" valor={r.lote.uso_actual ?? "—"} detalle={f?.coincideConDeclarado == null ? undefined : f.coincideConDeclarado ? "✓ coincide" : "✗ no coincide"} />
         <Kpi label="NDVI máximo" valor={f ? String(f.ndviMax) : "—"} detalle={f ? `pico en mes ${f.mesPico}` : undefined} />
         <Kpi label="Tendencia 30 días" valor={`${s.crecimiento.tendencia30d >= 0 ? "+" : ""}${s.crecimiento.tendencia30d}`} detalle={s.crecimiento.estado} />
       </div>
+      {f && <QueVeElSatelite clase={f.clase} declarado={r.lote.uso_actual} coincide={f.coincideConDeclarado} />}
       <Tarjeta titulo="Curva de vigor (NDVI) del último año" subtitulo={`${INDICES.NDVI.formula} · cada punto es una fecha despejada de Sentinel-2`}>
         <SerieLinea
           titulo="NDVI"
@@ -219,6 +221,37 @@ function Vegetacion({ r }: { r: ResultadoGuardado }) {
       <Imagenes r={r} filtros={["color_real", "falso_color", "ndvi"]} />
       <TablaDatos r={r} />
     </div>
+  );
+}
+
+function QueVeElSatelite({ clase, declarado, coincide }: { clase: Clase; declarado: string | null; coincide: boolean | null }) {
+  const c = CULTIVO[clase];
+  return (
+    <section className={`rounded-2xl border p-5 ${coincide === false ? "border-red-200 bg-red-50/60" : "border-emerald-200 bg-emerald-50/50"}`}>
+      <div className="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+        <div>
+          <p className="text-xs text-stone-500">El productor declaró</p>
+          <p className="text-lg font-semibold text-stone-900">{declarado ?? "—"}</p>
+        </div>
+        <p className="text-2xl font-semibold text-center" aria-label={coincide === false ? "no coincide" : "coincide"}>
+          {coincide === false ? "≠" : coincide ? "=" : "?"}
+        </p>
+        <div>
+          <p className="text-xs text-stone-500">El satélite ve</p>
+          <p className="text-lg font-semibold text-stone-900">
+            {c.icono} {c.nombre}
+          </p>
+        </div>
+      </div>
+      <p className="mt-3 text-sm text-stone-700">{c.explicacion}</p>
+      <p className={`mt-2 text-sm font-medium ${coincide === false ? "text-red-800" : "text-emerald-800"}`}>
+        {coincide === false
+          ? "No coincide: el banco debería pedir una aclaración. Resta puntos en el score de financiación."
+          : coincide
+            ? "Coincide: el uso del lote queda constatado por satélite y suma respaldo en el score."
+            : "Sin dato declarado para comparar."}
+      </p>
+    </section>
   );
 }
 

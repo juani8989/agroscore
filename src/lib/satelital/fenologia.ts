@@ -32,6 +32,28 @@ export type Clase =
   | "agua / anegado"
   | "indeterminado";
 
+/**
+ * Cómo se muestra cada clase a un usuario no agrónomo: nombre simple + qué significa + calendario.
+ * (La clase interna se mantiene porque ya está guardada en análisis anteriores.)
+ */
+export const CULTIVO: Record<Clase, { nombre: string; icono: string; explicacion: string }> = {
+  "fina (trigo/cebada)": { nombre: "Trigo o cebada", icono: "🌾", explicacion: "Cultivo de invierno: se siembra en otoño, crece en invierno-primavera y se cosecha en noviembre-diciembre." },
+  "maíz temprano / girasol": { nombre: "Maíz o girasol temprano", icono: "🌽", explicacion: "Cultivo de verano sembrado temprano (septiembre-octubre): máximo verdor en diciembre-enero, cosecha en febrero-marzo." },
+  "soja 1ra / maíz tardío": { nombre: "Soja o maíz de verano", icono: "🌱", explicacion: "Cultivo de verano sembrado en noviembre-diciembre: máximo verdor en febrero-marzo, cosecha en abril-mayo. Es la soja \"de primera\" (la única del año en ese lote)." },
+  "doble cultivo trigo-soja": { nombre: "Trigo y después soja", icono: "🔁", explicacion: "Dos cosechas en el mismo año: trigo en invierno y, apenas se cosecha, soja \"de segunda\" en verano." },
+  "pastura / pastizal": { nombre: "Pasto para ganado", icono: "🐄", explicacion: "Verde casi todo el año y sin cosecha marcada: pastura sembrada (alfalfa, verdeos) o campo natural para hacienda." },
+  "forestal / monte denso": { nombre: "Bosque o forestación", icono: "🌲", explicacion: "Muy verde y estable todo el año: plantación forestal (pino, eucalipto) o monte nativo denso." },
+  "monte ralo / arbustal": { nombre: "Monte bajo o arbustos", icono: "🌿", explicacion: "Vegetación rala y estable, típica de zonas secas: monte nativo, arbustos o pastizal pobre." },
+  "frutales / viñedo": { nombre: "Frutales o viñedo", icono: "🍇", explicacion: "Plantas perennes que pierden las hojas en invierno y hacen el máximo verdor en verano." },
+  "barbecho / suelo desnudo": { nombre: "Campo sin cultivo", icono: "🟫", explicacion: "Casi sin verde en todo el año: lote en descanso (barbecho), recién trabajado o degradado." },
+  "agua / anegado": { nombre: "Agua o lote inundado", icono: "💧", explicacion: "Buena parte del año el satélite ve agua en superficie: bañado, laguna o lote anegado." },
+  indeterminado: { nombre: "Sin determinar", icono: "❔", explicacion: "La curva de verdor no coincide con ningún calendario de cultivo conocido." },
+};
+
+/** Nombre simple para mostrar (acepta también textos ya guardados en la base o en análisis viejos). */
+export const nombreCultivo = (clase: string | null | undefined) =>
+  clase == null ? "—" : clase in CULTIVO ? CULTIVO[clase as Clase].nombre : clase;
+
 export type Fenologia = {
   clase: Clase;
   confianza: "alta" | "media" | "baja";
