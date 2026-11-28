@@ -6,6 +6,7 @@ import { requireBanco } from "@/lib/auth";
 import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, RIESGO_HIDRICO, TENENCIA, pesos } from "@/lib/format";
 import { CategoriaBadge, EstadoBadge, VerifBadge } from "@/components/Badges";
 import { analizarLotes, verificar } from "../../actions";
+import { MapaLote } from "@/components/satelital/MapaLote";
 import { ActionForm } from "@/components/ActionForm";
 import { AnalisisLote, type FilaAnalisis } from "./AnalisisLote";
 import { readdir } from "node:fs/promises";
@@ -357,13 +358,22 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                           rel="noopener noreferrer"
                           className="text-xs text-campo-700 hover:underline"
                         >
-                          {l.poligono ? "📍 Ver en mapa" : "📍 Ubicación aproximada"}
+                          {l.poligono ? "🗺️ Google Maps" : "📍 Ubicación aproximada"}
                         </a>
                       ) : (
                         <span className="text-xs text-stone-400">Sin ubicación</span>
                       )}
                     </div>
                   </div>
+
+                  {l.poligono && (
+                    <div className="mt-3">
+                      <MapaLote nombre={l.nombre} anillo={l.poligono.coordinates[0]} alto={220} />
+                      <a href={`/banco/lote/${l.id}/kml`} className="mt-1.5 inline-block text-xs text-campo-700 hover:underline" title="Abrilo en Google Earth o Google My Maps para verlo delimitado">
+                        ⬇️ Contorno para Google Earth / My Maps (KML)
+                      </a>
+                    </div>
+                  )}
 
                   {analisis.get(l.id) && <AnalisisLote a={analisis.get(l.id)!} />}
                   {conTablero.has(slug(l.nombre)) && (

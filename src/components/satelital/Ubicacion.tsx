@@ -1,34 +1,46 @@
 import type { ResultadoGuardado } from "@/lib/satelital/lotesDemo";
 import { mPorGradoLng } from "@/lib/satelital/geo";
+import { MapaLote } from "./MapaLote";
+import { VerEnGoogle } from "./VerEnGoogle";
 
 /**
- * Dos niveles de zoom para ubicar el lote:
- *  1) Regional (~120 km): mapa de OpenStreetMap con marcador (rutas, pueblos, ríos).
- *  2) Panorama del área (~10 km): imagen Sentinel-2 color real con el contorno del lote.
+ * Ubicación del lote, de cerca a lejos:
+ *  1) Mapa interactivo con el contorno del lote (satélite + rutas + localidades), con zoom libre.
+ *  2) Exportar el contorno a Google Earth / Google My Maps (KML) y abrir la zona en Google.
+ *  3) Vistas Sentinel-2: regional (~100 km) y panorama (~10 km).
  */
 export function Ubicacion({ r }: { r: ResultadoGuardado }) {
-  const [lng, lat] = centro(r);
-  const verMas = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=10/${lat}/${lng}`;
+  const anillo = r.poligono.coordinates[0] as [number, number][];
   return (
-    <section className="grid gap-4 lg:grid-cols-2">
-      {r.region && r.imagenes.includes("region_color_real") && (
-        <figure className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
-          <Vista r={r} vista="region" />
-          <figcaption className="flex items-center justify-between gap-2 p-3 text-sm">
-            <span>
+    <section className="space-y-4">
+      <div className="rounded-2xl border border-stone-200 bg-white p-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold text-stone-900">📍 Dónde está el campo</h2>
+          <p className="text-xs text-stone-500">
+            Contorno en naranja · {r.haPoligono.toLocaleString("es-AR")} ha · {r.lote.provincia}
+            {r.poligonoAproximado && " · área aproximada (el lote no tiene polígono cargado)"}
+          </p>
+        </div>
+        <MapaLote nombre={r.lote.nombre} anillo={anillo} />
+        <div className="mt-4">
+          <VerEnGoogle anillo={anillo} kmlHref={`/analisis/${r.id}/kml`} />
+        </div>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {r.region && r.imagenes.includes("region_color_real") && (
+          <figure className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <Vista r={r} vista="region" />
+            <figcaption className="p-3 text-sm">
               <span className="font-medium text-stone-900">Ubicación regional</span>
               <span className="text-stone-500">
                 {" "}
-                · {r.region.radioKm * 2} × {r.region.radioKm * 2} km · cerca de {r.lote.provincia}
+                · {r.region.radioKm * 2} × {r.region.radioKm * 2} km · Sentinel-2
               </span>
-            </span>
-            <a href={verMas} target="_blank" rel="noopener noreferrer" className="text-xs text-campo-700 hover:underline">
-              Ver en OpenStreetMap ↗
-            </a>
-          </figcaption>
-        </figure>
-      )}
-      <Panorama r={r} />
+            </figcaption>
+          </figure>
+        )}
+        <Panorama r={r} />
+      </div>
     </section>
   );
 }
