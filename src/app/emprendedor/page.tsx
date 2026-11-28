@@ -6,7 +6,7 @@ import { CATEGORIA, PILARES, barraColor, pesos } from "@/lib/format";
 import { CategoriaBadge, EstadoBadge } from "@/components/Badges";
 import { ActionForm } from "@/components/ActionForm";
 import { Timeline, type ItemActividad } from "@/components/Timeline";
-import { COLOR_ESTADO, MapaMisLotes, type LoteMapa } from "@/components/satelital/MapaMisLotes";
+import { MapaMisLotes, type LoteMapa } from "@/components/satelital/MapaMisLotes";
 import { checklist, getMiPerfil } from "./data";
 import { responderInfo } from "./actions";
 
@@ -198,7 +198,7 @@ async function MiScore() {
   );
 }
 
-const ESTADO_LOTE: Record<string, string> = { verificado: "Verificado", declarado: "Cargado · falta verificar", rechazado: "Rechazado" };
+const TENENCIA: Record<string, string> = { propio: "Propio", arrendado: "Arrendado", aparceria: "Aparcería", comodato: "Comodato", otro: "Otro" };
 
 function MisLotes({ lotes }: { lotes: any[] }) {
   const datos: LoteMapa[] = lotes.map((l) => {
@@ -211,43 +211,21 @@ function MisLotes({ lotes }: { lotes: any[] }) {
       anillo: l.poligono?.coordinates?.[0] ?? null,
       lat: l.lat == null ? null : Number(l.lat),
       lng: l.lng == null ? null : Number(l.lng),
-      satelite: a ? `${a.cultivo_detectado ?? "sin dato"}${a.coincide_declarado == null ? "" : a.coincide_declarado ? " (coincide)" : " (no coincide)"}` : null,
+      uso: l.uso_actual ?? null,
+      tenencia: TENENCIA[l.tenencia] ?? l.tenencia ?? null,
+      satelite: a?.cultivo_detectado ?? null,
+      coincide: a?.coincide_declarado ?? null,
     };
   });
-  const enMapa = datos.filter((d) => d.anillo?.length || (d.lat != null && d.lng != null));
   const ha = datos.reduce((s, d) => s + d.hectareas, 0);
 
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 font-semibold text-stone-900"><MapIcon className="h-5 w-5 text-campo-600" aria-hidden /> Tus lotes</h2>
-          <p className="text-sm text-stone-500">{datos.length ? `${datos.length} lote(s) · ${ha.toLocaleString("es-AR")} ha` : "Todavía no cargaste lotes"}</p>
-        </div>
-      </div>
-      {enMapa.length > 0 ? (
-        <div className="mt-3"><MapaMisLotes lotes={enMapa} /></div>
-      ) : (
-        <div className="mt-3 grid h-40 place-items-center rounded-xl border border-dashed border-stone-300 bg-stone-50 px-4 text-center text-sm text-stone-500">
-          Todavía no hay lotes cargados en tu proyecto. Cuando estén, los vas a ver acá sobre la imagen satelital.
-        </div>
-      )}
-      {datos.length > 0 && (
-        <ul className="mt-3 space-y-2 text-sm">
-          {datos.map((d) => (
-            <li key={d.id} className="flex items-start justify-between gap-3">
-              <span className="flex items-start gap-2">
-                <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOR_ESTADO[d.estado] ?? COLOR_ESTADO.declarado }} />
-                <span>
-                  <span className="font-medium text-stone-800">{d.nombre}</span> <span className="text-stone-500">· {d.hectareas.toLocaleString("es-AR")} ha</span>
-                  {d.satelite && <span className="block text-xs text-stone-500">Satélite: {d.satelite}</span>}
-                </span>
-              </span>
-              <span className="shrink-0 text-xs text-stone-500">{ESTADO_LOTE[d.estado] ?? d.estado}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <h2 className="flex items-center gap-2 font-semibold text-stone-900"><MapIcon className="h-5 w-5 text-campo-600" aria-hidden /> Tus lotes</h2>
+      <p className="mb-3 text-sm text-stone-500">
+        {datos.length ? `${datos.length} lote(s) · ${ha.toLocaleString("es-AR")} ha · pasá el mouse o tocá un lote` : "Todavía no hay lotes cargados en tu proyecto."}
+      </p>
+      {datos.length > 0 && <MapaMisLotes lotes={datos} />}
     </section>
   );
 }
