@@ -107,8 +107,12 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
       // Hover: aclarar que el contorno naranja es lo que declaró el productor
       const haDeclaradas = hectareasAnillo(anillo).toLocaleString("es-AR", { maximumFractionDigits: 1 });
       poligono.on("mouseover", () => {
-        poligono.setTooltipContent(`<strong>Terreno declarado por el productor</strong><br/>${nombre} · ${haDeclaradas} ha`);
+        poligono.setTooltipContent(`<strong>Terreno declarado por el productor</strong><br/>${nombre} · ${haDeclaradas} ha<br/><em>Click para acercar</em>`);
         poligono.setStyle({ fillOpacity: 0.3 });
+      });
+      // Click en el área declarada: zoom animado centrado en ese terreno
+      poligono.on("click", () => {
+        m.flyToBounds(poligono.getBounds(), { padding: [24, 24], duration: 0.8, maxZoom: 18 });
       });
       poligono.on("mouseout", () => {
         poligono.setTooltipContent(nombre);
