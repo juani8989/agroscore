@@ -12,11 +12,13 @@ type Props = {
   /** Anillo exterior del polígono en [lng, lat] (GeoJSON) */
   anillo: [number, number][];
   alto?: number;
+  /** Parcelas catastrales oficiales para dibujar debajo del lote */
+  parcelas?: { anillo: [number, number][]; etiqueta: string }[];
 };
 
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
 
-export function MapaLote({ nombre, anillo, alto = 420 }: Props) {
+export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<LMap | null>(null);
   const [vista, setVista] = useState<"lote" | "region">("lote");
@@ -40,6 +42,11 @@ export function MapaLote({ nombre, anillo, alto = 420 }: Props) {
       L.control.layers({ "Satélite": satelite, "Mapa de calles": calles }, { Rutas: rutas, "Localidades y límites": nombres }, { collapsed: true }).addTo(m);
       L.control.scale({ metric: true, imperial: false }).addTo(m);
 
+      for (const p of parcelas) {
+        L.polygon(p.anillo.map(([lng, lat]) => [lat, lng] as [number, number]), { color: "#ffffff", weight: 2, dashArray: "6 5", fill: false })
+          .bindTooltip(p.etiqueta, { sticky: true })
+          .addTo(m);
+      }
       const poligono = L.polygon(latlngs, { color: "#f59e0b", weight: 3, fillColor: "#f59e0b", fillOpacity: 0.18 }).addTo(m);
       poligono.bindTooltip(nombre, { permanent: true, direction: "top", className: "font-semibold" });
       m.fitBounds(poligono.getBounds(), { padding: [40, 40] });
@@ -50,7 +57,7 @@ export function MapaLote({ nombre, anillo, alto = 420 }: Props) {
       mapa.current?.remove();
       mapa.current = null;
     };
-  }, [anillo, nombre]);
+  }, [anillo, nombre, parcelas]);
 
   const ir = (v: "lote" | "region") => {
     const m = mapa.current;

@@ -1491,5 +1491,137 @@
    -32.210779412504486
   ],
   "radioKm": 50
+ },
+ "catastro": {
+  "disponible": true,
+  "fuente": "IDECOR · Parcelario de la Provincia de Córdoba (WFS)",
+  "consultado": "2026-11-28",
+  "parcelas": [
+   {
+    "nomenclatura": "1902385863588923",
+    "designacion": "385863-588923",
+    "tipo": "RURAL",
+    "estado": "BALDIO",
+    "superficieHa": 76.8,
+    "valuacionFiscal": 844217348.07,
+    "pctDelLote": 63.2,
+    "pctDeLaParcela": 98.3,
+    "anillo": [
+     [
+      -62.047369,
+      -32.661161
+     ],
+     [
+      -62.049822,
+      -32.671133
+     ],
+     [
+      -62.051929,
+      -32.670762
+     ],
+     [
+      -62.052146,
+      -32.671645
+     ],
+     [
+      -62.056727,
+      -32.670839
+     ],
+     [
+      -62.054055,
+      -32.659957
+     ],
+     [
+      -62.047369,
+      -32.661161
+     ]
+    ]
+   },
+   {
+    "nomenclatura": "1902385727589560",
+    "designacion": "E",
+    "tipo": "RURAL",
+    "estado": "EDIFICADO NoPH",
+    "superficieHa": 80.5,
+    "valuacionFiscal": 966365983.83,
+    "pctDelLote": 34.8,
+    "pctDeLaParcela": 51.6,
+    "anillo": [
+     [
+      -62.050049,
+      -32.672055
+     ],
+     [
+      -62.045738,
+      -32.672802
+     ],
+     [
+      -62.045706,
+      -32.672669
+     ],
+     [
+      -62.043169,
+      -32.673109
+     ],
+     [
+      -62.041896,
+      -32.667933
+     ],
+     [
+      -62.040525,
+      -32.662359
+     ],
+     [
+      -62.047369,
+      -32.661161
+     ],
+     [
+      -62.049822,
+      -32.671133
+     ],
+     [
+      -62.050049,
+      -32.672055
+     ]
+    ]
+   },
+   {
+    "nomenclatura": "1902385263589016",
+    "designacion": "385263-589016",
+    "tipo": "RURAL",
+    "estado": "BALDIO",
+    "superficieHa": 2,
+    "valuacionFiscal": 20069666.65,
+    "pctDelLote": 1.1,
+    "pctDeLaParcela": 68.7,
+    "anillo": [
+     [
+      -62.050049,
+      -32.672055
+     ],
+     [
+      -62.052146,
+      -32.671645
+     ],
+     [
+      -62.051929,
+      -32.670762
+     ],
+     [
+      -62.049822,
+      -32.671133
+     ],
+     [
+      -62.050049,
+      -32.672055
+     ]
+    ]
+   }
+  ],
+  "coberturaPct": 99.2,
+  "parcelaPrincipalPct": 63.2,
+  "valuacionFiscalProrrateada": 1342298362,
+  "resultado": "varias_parcelas",
+  "lectura": "El lote abarca 3 parcelas catastrales (la principal tiene el 63.2%). Pedir título o contrato de cada una."
  }
 }

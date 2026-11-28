@@ -3,6 +3,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { AnalisisLote } from "./analizar";
+import type { VerificacionCatastral } from "./catastro";
 import { cuadradoDesde } from "./geo";
 
 export type LoteDemo = {
@@ -30,6 +31,8 @@ export type ResultadoGuardado = AnalisisLote & {
   area?: { bbox: [number, number, number, number]; radioKm: number };
   /** Vista regional (~100 km, imagen region_color_real.png) */
   region?: { bbox: [number, number, number, number]; radioKm: number };
+  /** Contraste del polígono con el parcelario oficial */
+  catastro?: VerificacionCatastral;
 };
 
 export const slug = (s: string) =>

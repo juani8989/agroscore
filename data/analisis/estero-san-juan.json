@@ -1446,5 +1446,10 @@
    -28.767524412504493
   ],
   "radioKm": 50
+ },
+ "catastro": {
+  "disponible": false,
+  "fuente": "Catastro de Corrientes",
+  "motivo": "La Dirección de Catastro de Corrientes no publica un geoservicio de parcelas."
  }
 }

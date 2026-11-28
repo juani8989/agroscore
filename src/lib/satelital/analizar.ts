@@ -6,6 +6,7 @@
 // Las partes Sentinel-1/2 se activan cuando hay credenciales de Copernicus.
 // =====================================================================
 import { analizarClima, type Clima } from "./clima";
+import { verificarCatastro, type VerificacionCatastral } from "./catastro";
 import { copernicusConfigurado, serieAguaRadar, serieSentinel2 } from "./copernicus";
 import { clasificarCultivo, crecimiento, nombreCultivo, type Crecimiento, type Fenologia } from "./fenologia";
 import { centroide, cuadradoDesde, hectareas, type Poligono } from "./geo";
@@ -47,6 +48,8 @@ export type AnalisisLote = {
     serieRadar: { fecha: string; aguaPct: number }[];
   };
   poligono: Poligono;
+  /** Contraste con el parcelario oficial (Córdoba: IDECOR); null si el servicio no respondió */
+  catastro: VerificacionCatastral | null;
   alertas: Alerta[];
 };
 
@@ -65,7 +68,11 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date(), onPaso?:
   const [lng, lat] = centroide(poligono);
 
   onPaso?.("terreno y clima");
-  const [terreno, clima] = await Promise.all([analizarTerreno(poligono), analizarClima(lat, lng, hoy)]);
+  const [terreno, clima, catastro] = await Promise.all([
+    analizarTerreno(poligono),
+    analizarClima(lat, lng, hoy),
+    verificarCatastro(poligono, lote.provincia, hoy).catch(() => null),
+  ]);
 
   let satelite: AnalisisLote["satelite"] = null;
   if (copernicusConfigurado()) {
@@ -115,6 +122,8 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date(), onPaso?:
     alertas.push({ nivel: "media", texto: `NDVI ${Math.abs(satelite.crecimiento.anomalia)} por debajo de la misma fecha del año pasado` });
   if (satelite && satelite.crecimiento.aguaPctActual > 10)
     alertas.push({ nivel: "alta", texto: `Hoy hay agua en ${satelite.crecimiento.aguaPctActual}% del lote` });
+  if (catastro?.disponible && (catastro.resultado === "parcial" || catastro.resultado === "fuera_de_catastro"))
+    alertas.push({ nivel: "alta", texto: `Catastro: ${catastro.lectura}` });
   if (terreno.escorrentia === "alta" && clima.anomalia90d > 1.2)
     alertas.push({ nivel: "media", texto: "Pendiente fuerte con lluvias sobre lo normal: riesgo de erosión hídrica" });
 
@@ -129,6 +138,7 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date(), onPaso?:
     riesgoHidrico: aRiesgoHidrico(riesgo),
     satelite,
     poligono,
+    catastro,
     alertas,
   };
 }

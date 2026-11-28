@@ -1458,5 +1458,10 @@
    -33.136749412504486
   ],
   "radioKm": 50
+ },
+ "catastro": {
+  "disponible": false,
+  "fuente": "Catastro de Mendoza",
+  "motivo": "IDEMendoza (ATM) comparte sus geoservicios de parcelas sólo con organismos adheridos."
  }
 }
