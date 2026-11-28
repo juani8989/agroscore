@@ -9,7 +9,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         tabs={[
           { href: "/admin", label: "Resumen", exacto: true },
           { href: "/admin/usuarios", label: "Usuarios" },
-          { href: "/admin/emprendedores", label: "Emprendedores" },
+          { href: "/admin/emprendedores", label: "Emprendedores / productores" },
           { href: "/admin/permisos", label: "Permisos" },
         ]}
       />

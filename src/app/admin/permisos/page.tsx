@@ -3,7 +3,7 @@ import { ROLES } from "@/lib/format";
 // Matriz de permisos: refleja las políticas RLS de la base (supabase/migrations)
 const filas: { area: string; permisos: Record<"emprendedor" | "banco" | "superadmin", string> }[] = [
   { area: "Perfil propio", permisos: { emprendedor: "Ver y editar", banco: "Ver y editar", superadmin: "Ver y editar" } },
-  { area: "Datos del emprendedor (trayectoria, proyecto)", permisos: { emprendedor: "Cargar y editar lo suyo", banco: "Ver todos", superadmin: "Ver, editar y eliminar todos" } },
+  { area: "Datos del emprendedor / productor (trayectoria, proyecto)", permisos: { emprendedor: "Cargar y editar lo suyo", banco: "Ver todos", superadmin: "Ver, editar y eliminar todos" } },
   { area: "Origen de fondos + comprobantes", permisos: { emprendedor: "Cargar, subir comprobante, borrar lo suyo", banco: "Ver todos · Verificar / Rechazar", superadmin: "Todo lo del banco" } },
   { area: "Solicitud de financiamiento", permisos: { emprendedor: "Crear y ver la suya", banco: "Ver todas · Cambiar estado", superadmin: "Todo lo del banco + eliminar" } },
   { area: "Plan de uso y rendiciones", permisos: { emprendedor: "Cargar y editar lo suyo", banco: "Ver · Verificar rendiciones", superadmin: "Todo lo del banco" } },
@@ -49,7 +49,7 @@ export default function PermisosPage() {
         </table>
       </div>
       <p className="text-sm text-stone-500">
-        Un usuario nuevo que se registra sólo puede elegir <strong>banco</strong> o <strong>emprendedor</strong>. El rol superadmin
+        Un usuario nuevo que se registra sólo puede elegir <strong>banco</strong> o <strong>emprendedor / productor</strong>. El rol superadmin
         sólo lo asigna otro superadmin desde Usuarios.
       </p>
     </div>

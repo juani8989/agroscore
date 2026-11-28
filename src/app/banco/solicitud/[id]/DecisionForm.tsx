@@ -48,7 +48,7 @@ export function DecisionForm({ solicitudId, plazo }: { solicitudId: string; plaz
       <textarea
         name="comentario"
         rows={3}
-        placeholder={resultado === "info_requerida" ? "¿Qué información le falta?" : "Comentario para el emprendedor"}
+        placeholder={resultado === "info_requerida" ? "¿Qué información le falta?" : "Comentario para el emprendedor / productor"}
         className={input}
       />
       <button
