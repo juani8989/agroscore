@@ -39,7 +39,11 @@ type Antecedente = {
 type Fondo = { id: string; fuente: string; descripcion: string | null; monto: number; fecha: string | null; comprobante_path: string | null; estado_verificacion: EstadoVerificacion };
 type Rendicion = { id: string; monto_ejecutado: number; fecha: string; estado_verificacion: EstadoVerificacion; comentario: string | null };
 type PlanItem = { id: string; hito_orden: number; concepto: string; monto: number; fecha_estimada: string | null; rendiciones: Rendicion[] };
-type Score = { total: number; categoria: Categoria; desglose: Desglose; recomendaciones: Recomendacion[]; calculado_at: string };
+type AjusteSatelital = { pilar: string; puntos: number; texto: string };
+type Score = {
+  total: number; categoria: Categoria; desglose: Desglose; recomendaciones: Recomendacion[]; calculado_at: string;
+  ajustes_satelitales?: { lotes: number; analizados: number; total_sin_satelite: number; items: AjusteSatelital[] } | null;
+};
 
 async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   await requireBanco();
@@ -390,6 +394,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
 
       {/* Lateral */}
       <aside className="space-y-6">
+        {score?.ajustes_satelitales && score.ajustes_satelitales.lotes > 0 && <ImpactoSatelital score={score} />}
         {score && (
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="font-semibold text-stone-900">Cómo se compone el score</h2>
@@ -435,6 +440,53 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         </section>
       </aside>
     </div>
+  );
+}
+
+// Cuánto movió el análisis satelital el score de financiación (score v3)
+function ImpactoSatelital({ score }: { score: Score }) {
+  const a = score.ajustes_satelitales!;
+  const delta = score.total - a.total_sin_satelite;
+  return (
+    <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-5">
+      <h2 className="font-semibold text-stone-900">🛰️ Verificación satelital</h2>
+      <p className="text-xs text-stone-500">
+        {a.analizados} de {a.lotes} lote(s) analizados · lo declarado contrastado con Sentinel, relieve y clima
+      </p>
+      {a.analizados === 0 ? (
+        <p className="mt-3 text-sm text-stone-600">Todavía sin análisis: el score usa sólo lo declarado. Usá “Analizar lotes” para constatarlo.</p>
+      ) : (
+        <>
+          <div className="mt-4 flex items-baseline gap-2 font-mono tabular-nums">
+            <span className="text-lg text-stone-400 line-through decoration-1">{a.total_sin_satelite}</span>
+            <span className="text-stone-400">→</span>
+            <span className="text-3xl font-semibold text-stone-900">{score.total}</span>
+            <span className={`text-sm font-semibold ${delta > 0 ? "text-emerald-700" : delta < 0 ? "text-red-700" : "text-stone-500"}`}>
+              {delta > 0 ? "+" : ""}
+              {delta}
+            </span>
+          </div>
+          <p className="text-xs text-stone-500">score sin satélite → con satélite</p>
+          {a.items.length > 0 ? (
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {a.items.map((it) => (
+                <li key={it.texto} className="flex justify-between gap-3">
+                  <span className="text-stone-700">
+                    {it.texto} <span className="text-xs text-stone-400">· {PILARES[it.pilar] ?? it.pilar}</span>
+                  </span>
+                  <span className={`whitespace-nowrap font-mono font-medium ${it.puntos > 0 ? "text-emerald-700" : "text-red-700"}`}>
+                    {it.puntos > 0 ? "+" : ""}
+                    {it.puntos}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-emerald-800">✓ Lo declarado coincide con lo que se ve: sin ajustes.</p>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

@@ -107,8 +107,11 @@ export async function analizarLotes(_p: EstadoDecision, formData: FormData): Pro
   if (filas.length) {
     const { error } = await supabase.from("lote_analisis").insert(filas);
     if (error) return { ok: false, mensaje: error.message };
+    // El score v3 usa el último análisis de cada lote: recalcular para que impacte en el score de financiación
+    await supabase.rpc("calcular_score", { p_solicitud_id: solicitudId });
   }
   revalidatePath(`/banco/solicitud/${solicitudId}`);
+  revalidatePath("/banco");
   return filas.length
     ? { ok: true, mensaje: `Analizados ${filas.length} lote(s)${errores ? ` · ${errores} con error (reintentá en un rato)` : ""}.` }
     : { ok: false, mensaje: "Las APIs abiertas de clima y relieve están limitando consultas en este momento. Probá de nuevo en unos minutos." };

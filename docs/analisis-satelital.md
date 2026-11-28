@@ -99,6 +99,26 @@ CategorÃ­as: < 25 bajo Â· < 50 medio Â· < 70 alto Â· â‰¥ 70 muy alto
 Sensibilidad a El NiÃ±o por provincia: Entre RÃ­os y Corrientes 1 Â· Santa Fe 0.9 Â· Chaco, Formosa,
 Misiones 0.8 Â· Buenos Aires 0.7 Â· CÃ³rdoba 0.6 Â· â€¦ Â· Mendoza y San Juan 0.1.
 
+## Cómo impacta en el score de financiación (score v3)
+
+Migración [`20261128180000_score_satelital.sql`](../supabase/migrations/20261128180000_score_satelital.sql).
+`calcular_score` cruza cada lote con su último análisis (`lote_analisis_ultimo`); los lotes sin análisis
+siguen usando lo declarado, así que sin análisis el score es idéntico a v2.
+
+| Señal satelital | Pilar | Efecto |
+|---|---|---|
+| Riesgo de inundación calculado | Riesgo clima/zona | reemplaza al declarado (bajo 1 · medio 0.5 · alto 0.15 · muy alto 0) |
+| Cultivo detectado = declarado | Lotes (respaldo) | el uso queda constatado: vale al menos como "con comprobante" |
+| Cultivo detectado ≠ declarado | Lotes + Transparencia | respaldo del lote a 0 y hasta −25 en Transparencia |
+| NDVI de la campaña > 0.15 por debajo del año anterior | Proyecto | −10 a −30 (riesgo sobre el repago) |
+
+Cada ajuste se guarda en `scores.ajustes_satelitales` y la ficha del banco muestra
+"score sin satélite → con satélite" con el detalle. El botón "Analizar lotes" recalcula el score.
+
+Prueba local con los 3 análisis reales: Sofía Quiroga 750 → 695 (declara Malbec, el satélite ve pastura),
+Martina Ferreyra 941 → 906 (riesgo de inundación mayor al declarado), Pedro Maidana 335 → 372
+(riesgo menor al declarado y cultivo constatado).
+
 ## Resultados en la base
 
 MigraciÃ³n [`20261128170000_analisis_lotes.sql`](../supabase/migrations/20261128170000_analisis_lotes.sql):
