@@ -36,7 +36,7 @@ export function ScoreBar({ score }: { score: number | null }) {
   const color = score >= 800 ? "bg-emerald-600" : score >= 650 ? "bg-lime-500" : score >= 500 ? "bg-amber-500" : "bg-red-600";
   return (
     <div className="flex items-center gap-3">
-      <span className="w-10 text-right font-mono font-semibold tabular-nums text-stone-900">{score}</span>
+      <span className="w-10 text-right tabular-nums font-semibold tabular-nums text-stone-900">{score}</span>
       <div className="h-2 w-28 overflow-hidden rounded-full bg-stone-200">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>

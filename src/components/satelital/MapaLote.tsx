@@ -4,6 +4,7 @@
 // rutas y nombres de localidades. Se puede alejar para ubicarlo en la región.
 // Capas de Esri (gratuitas con atribución); no requieren clave.
 import { useEffect, useRef, useState } from "react";
+import { Expand, Maximize2, X } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 import type { Map as LMap, LatLngBoundsExpression } from "leaflet";
 
@@ -155,12 +156,12 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
           </div>
           <div className="flex gap-2">
             {!enFull && (
-              <button type="button" onClick={pantallaCompleta} className="rounded-md bg-white/10 px-3 py-1.5 text-sm hover:bg-white/20">
-                ⛶ Pantalla completa
+              <button type="button" onClick={pantallaCompleta} className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1.5 text-sm hover:bg-white/20">
+                <Expand className="h-4 w-4" aria-hidden /> Pantalla completa
               </button>
             )}
-            <button type="button" onClick={cerrar} className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-stone-900 hover:bg-stone-200">
-              ✕ Cerrar
+            <button type="button" onClick={cerrar} className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-sm font-medium text-stone-900 hover:bg-stone-200">
+              <X className="h-4 w-4" aria-hidden /> Cerrar
             </button>
           </div>
         </div>
@@ -168,26 +169,17 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
       <div className={grande ? "relative flex-1 overflow-hidden rounded-xl" : "relative"}>
       <div ref={div} style={{ height: grande ? "100%" : alto }} className="w-full bg-stone-200" aria-label={`Mapa del lote ${nombre}`} />
       {!grande && (
-        <div className="absolute right-3 top-[60px] z-[1000] flex flex-col gap-1">
-          <button
-            type="button"
-            onClick={() => setGrande(true)}
-            title="Ampliar el mapa a toda la ventana"
-            className="rounded-md bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-stone-800 shadow hover:bg-white"
-          >
-            ⤢ Ampliar
-          </button>
-          <button
-            type="button"
-            onClick={pantallaCompleta}
-            title="Ver el mapa en pantalla completa"
-            className="rounded-md bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-stone-800 shadow hover:bg-white"
-          >
-            ⛶ Pantalla completa
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setGrande(true)}
+          title="Ampliar el mapa"
+          aria-label="Ampliar el mapa"
+          className="absolute right-[10px] top-[62px] z-[1000] grid h-9 w-9 place-items-center rounded-lg bg-white/95 text-stone-800 shadow hover:bg-white"
+        >
+          <Maximize2 className="h-4 w-4" aria-hidden />
+        </button>
       )}
-      <div className="absolute bottom-3 left-1/2 z-[1000] flex -translate-x-1/2 gap-1 rounded-lg bg-white/95 p-1 text-xs font-medium shadow">
+      <div className="absolute left-14 top-[10px] z-[1000] flex gap-1 whitespace-nowrap rounded-lg bg-white/95 p-1 text-xs font-medium shadow">
         {(["lote", "region"] as const).map((v) => (
           <button
             key={v}
@@ -195,7 +187,7 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
             onClick={() => ir(v)}
             className={`rounded-md px-3 py-1.5 ${vista === v ? "bg-stone-900 text-white" : "text-stone-700 hover:bg-stone-100"}`}
           >
-            {v === "lote" ? "Ver el lote" : "Ver la zona (~40 km)"}
+            {v === "lote" ? "Lote" : "Zona (~40 km)"}
           </button>
         ))}
       </div>

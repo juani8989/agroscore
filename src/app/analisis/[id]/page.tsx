@@ -6,18 +6,52 @@ import { ChipAnalizado, ChipRiesgo } from "@/components/satelital/Estado";
 import { Ubicacion } from "@/components/satelital/Ubicacion";
 import { FILTROS_RGB, INDICES, type FiltroId } from "@/lib/satelital/indices";
 import { resultado, type ResultadoGuardado } from "@/lib/satelital/lotesDemo";
-import { CULTIVO, nombreCultivo, type Clase } from "@/lib/satelital/fenologia";
+import { CULTIVO, nombreCultivo, type Clase, type IconoCultivo } from "@/lib/satelital/fenologia";
 import { equivalencias } from "@/lib/satelital/carbono";
+import {
+  Beef,
+  CheckCircle2,
+  CircleHelp,
+  ClipboardList,
+  CloudRain,
+  Droplets,
+  Earth,
+  Grape,
+  Leaf,
+  Mountain,
+  Repeat,
+  Shovel,
+  Sprout,
+  TreePine,
+  TriangleAlert,
+  Waves,
+  Wheat,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 
 const TABS = [
-  { id: "resumen", label: "Resumen", icono: "📋" },
-  { id: "vegetacion", label: "Vegetación y cultivo", icono: "🌱" },
-  { id: "agua", label: "Humedad y agua", icono: "💧" },
-  { id: "terreno", label: "Terreno y escorrentía", icono: "⛰️" },
-  { id: "clima", label: "Clima y El Niño", icono: "🌧️" },
-  { id: "riesgo", label: "Riesgo de inundación", icono: "🌊" },
-  { id: "carbono", label: "Huella de carbono", icono: "🌍" },
+  { id: "resumen", label: "Resumen", icono: ClipboardList },
+  { id: "vegetacion", label: "Vegetación y cultivo", icono: Sprout },
+  { id: "agua", label: "Humedad y agua", icono: Droplets },
+  { id: "terreno", label: "Terreno y escorrentía", icono: Mountain },
+  { id: "clima", label: "Clima y El Niño", icono: CloudRain },
+  { id: "riesgo", label: "Riesgo de inundación", icono: Waves },
+  { id: "carbono", label: "Huella de carbono", icono: Earth },
 ] as const;
+
+const ICONO_CULTIVO: Record<IconoCultivo, LucideIcon> = { Wheat, Sprout, Repeat, Beef, TreePine, Leaf, Grape, Shovel, Droplets, CircleHelp };
+
+/** Nombre del cultivo precedido por su ícono. */
+function CultivoConIcono({ clase }: { clase: Clase }) {
+  const Icono = ICONO_CULTIVO[CULTIVO[clase].icono];
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Icono className="h-5 w-5 shrink-0 text-campo-600" aria-hidden />
+      {nombreCultivo(clase)}
+    </span>
+  );
+}
 type TabId = (typeof TABS)[number]["id"];
 
 export default function LotePage({ params, searchParams }: PageProps<"/analisis/[id]">) {
@@ -74,11 +108,11 @@ async function Tablero({ params, searchParams }: { params: Promise<{ id: string 
             href={`/analisis/${id}?tab=${t.id}`}
             scroll={false}
             aria-current={t.id === tab ? "page" : undefined}
-            className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${
               t.id === tab ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200 hover:bg-stone-100"
             }`}
           >
-            <span aria-hidden>{t.icono}</span> {t.label}
+            <t.icono className="h-4 w-4 shrink-0" aria-hidden /> {t.label}
           </Link>
         ))}
       </nav>
@@ -109,7 +143,7 @@ function Tarjeta({ titulo, subtitulo, children, className = "" }: { titulo: stri
   );
 }
 
-function Kpi({ label, valor, detalle }: { label: string; valor: string; detalle?: string }) {
+function Kpi({ label, valor, detalle }: { label: string; valor: React.ReactNode; detalle?: string }) {
   return (
     <div className="rounded-xl border border-stone-200 bg-white p-4">
       <p className="text-xs text-stone-500">{label}</p>
@@ -159,12 +193,17 @@ function alertaContorno(r: ResultadoGuardado): { nivel: "alta" | "media"; texto:
 function Alertas({ r }: { r: ResultadoGuardado }) {
   const contorno = alertaContorno(r);
   const alertas = contorno ? [contorno, ...r.alertas] : r.alertas;
-  if (!alertas.length) return <p className="text-sm text-emerald-800">✓ Sin alertas.</p>;
+  if (!alertas.length)
+    return (
+      <p className="inline-flex items-center gap-1.5 text-sm text-emerald-800">
+        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden /> Sin alertas.
+      </p>
+    );
   return (
     <ul className="space-y-2">
       {alertas.map((a) => (
         <li key={a.texto} className={`flex gap-2 rounded-lg px-3 py-2 text-sm ring-1 ${a.nivel === "alta" ? "bg-red-50 text-red-800 ring-red-200" : "bg-amber-50 text-amber-900 ring-amber-200"}`}>
-          <span aria-hidden>{a.nivel === "alta" ? "⛔" : "⚠️"}</span>
+          {a.nivel === "alta" ? <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
           {a.texto}
         </li>
       ))}
@@ -179,7 +218,7 @@ function Resumen({ r }: { r: ResultadoGuardado }) {
     <div className="space-y-6">
       <Ubicacion r={r} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Cultivo detectado" valor={s?.fenologia ? `${CULTIVO[s.fenologia.clase].icono} ${nombreCultivo(s.fenologia.clase)}` : "—"} detalle={s?.fenologia ? (s.fenologia.coincideConDeclarado ? "✓ coincide con lo declarado" : "✗ no coincide con lo declarado") : undefined} />
+        <Kpi label="Cultivo detectado" valor={s?.fenologia ? <CultivoConIcono clase={s.fenologia.clase} /> : "—"} detalle={s?.fenologia ? (s.fenologia.coincideConDeclarado ? "✓ coincide con lo declarado" : "✗ no coincide con lo declarado") : undefined} />
         <Kpi label="Vigor (NDVI hoy)" valor={s ? String(s.crecimiento.ndviActual) : "—"} detalle={s ? `${s.crecimiento.estado}${s.crecimiento.anomalia != null ? ` · ${s.crecimiento.anomalia >= 0 ? "+" : ""}${s.crecimiento.anomalia} vs año anterior` : ""}` : undefined} />
         <Kpi label="Humedad del suelo" valor={`${Math.round(r.clima.saturacion * 100)}%`} detalle="de saturación (0-81 cm)" />
         <Kpi label="Pendiente media" valor={`${r.terreno.pendienteMedia}%`} detalle={`escorrentía ${r.terreno.escorrentia}`} />
@@ -187,7 +226,8 @@ function Resumen({ r }: { r: ResultadoGuardado }) {
       {r.huella && (
         <Link href={`/analisis/${r.id}?tab=carbono`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm hover:bg-stone-50">
           <span>
-            🌍 Huella de carbono estimada:{" "}
+            <Earth className="mr-1.5 inline-block h-4 w-4 -translate-y-px align-middle text-campo-600" aria-hidden />
+            Huella de carbono estimada:{" "}
             <strong>
               {r.huella.totalTco2e < 0 ? "captura " : ""}
               {Math.abs(r.huella.totalTco2e).toLocaleString("es-AR")} t CO2e/año
@@ -225,7 +265,7 @@ function Vegetacion({ r }: { r: ResultadoGuardado }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Cultivo detectado" valor={f ? `${CULTIVO[f.clase].icono} ${nombreCultivo(f.clase)}` : "—"} detalle={f ? `confianza ${f.confianza}` : "faltan fechas"} />
+        <Kpi label="Cultivo detectado" valor={f ? <CultivoConIcono clase={f.clase} /> : "—"} detalle={f ? `confianza ${f.confianza}` : "faltan fechas"} />
         <Kpi label="Declarado" valor={r.lote.uso_actual ?? "—"} detalle={f?.coincideConDeclarado == null ? undefined : f.coincideConDeclarado ? "✓ coincide" : "✗ no coincide"} />
         <Kpi label="NDVI máximo" valor={f ? String(f.ndviMax) : "—"} detalle={f ? `pico en mes ${f.mesPico}` : undefined} />
         <Kpi label="Tendencia 30 días" valor={`${s.crecimiento.tendencia30d >= 0 ? "+" : ""}${s.crecimiento.tendencia30d}`} detalle={s.crecimiento.estado} />
@@ -271,7 +311,7 @@ function QueVeElSatelite({ clase, declarado, coincide }: { clase: Clase; declara
         <div>
           <p className="text-xs text-stone-500">El satélite ve</p>
           <p className="text-lg font-semibold text-stone-900">
-            {c.icono} {c.nombre}
+            <CultivoConIcono clase={clase} />
           </p>
         </div>
       </div>
@@ -387,8 +427,9 @@ function Clima({ r }: { r: ResultadoGuardado }) {
             ...(Number.isFinite(c.lluvia90dEstacional) ? [{ label: "Próximos 90 días (pronóstico estacional)", valor: c.lluvia90dEstacional, normal: c.lluvia90dEstacionalNormal }] : []),
           ]}
         />
-        <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-          ⚠️ El pronóstico estacional se compara contra la normal de ERA5, no contra el histórico del propio modelo: tiende a exagerar la anomalía. Leerlo como tendencia, no como milímetros exactos.
+        <p className="mt-3 flex gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+          <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden />
+          El pronóstico estacional se compara contra la normal de ERA5, no contra el histórico del propio modelo: tiende a exagerar la anomalía. Leerlo como tendencia, no como milímetros exactos.
         </p>
       </Tarjeta>
       <Tarjeta titulo="El Niño y esta zona">
@@ -466,7 +507,13 @@ function Carbono({ r }: { r: ResultadoGuardado }) {
         <Kpi label="Por unidad producida" valor={h.intensidad ? String(h.intensidad.valor).replace(".", ",") : "—"} detalle={h.intensidad?.unidad ?? "no aplica"} />
         <div className="rounded-xl border border-stone-200 bg-white p-4">
           <p className="text-xs text-stone-500">Nivel</p>
-          <p className={`mt-1 text-2xl font-semibold ${color}`}>{{ captura: "🌱 Captura CO2", bajo: "● Bajo", medio: "▲ Medio", alto: "◆ Alto" }[h.nivel]}</p>
+          <p className={`mt-1 text-2xl font-semibold ${color}`}>{h.nivel === "captura" ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Sprout className="h-5 w-5 shrink-0" aria-hidden /> Captura CO2
+              </span>
+            ) : (
+              { bajo: "● Bajo", medio: "▲ Medio", alto: "◆ Alto" }[h.nivel]
+            )}</p>
           <p className="mt-0.5 text-xs text-stone-500">por hectárea, vs otros sistemas</p>
         </div>
       </div>

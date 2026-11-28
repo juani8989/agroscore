@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AlertTriangle, Radar as RadarIcon, SearchCheck, Satellite, Sprout, Star, Target, Waves, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireBanco } from "@/lib/auth";
@@ -11,7 +12,7 @@ export default function RadarPage({ searchParams }: PageProps<"/banco/radar">) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">📡 Radar de productores</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-stone-900"><RadarIcon className="h-6 w-6 text-sky-700" aria-hidden /> Radar de productores</h1>
         <p className="text-stone-500">
           Todos los emprendedores y productores que buscan financiamiento, con datos duros: score, fondos verificados, hectáreas y lo que ve el satélite.
         </p>
@@ -114,28 +115,28 @@ async function Radar({ searchParams }: { searchParams: Promise<{ tam?: string }>
         <span className="text-xs text-stone-400">Pequeño: hasta 100 ha o $20 M · Mediano: hasta 500 ha o $70 M · Grande: más</span>
       </div>
 
-      {perfil && <Grupo titulo="🎯 Para vos" bajada="Coinciden con todo lo que pusiste en tu perfil de inversor." filas={paraVos} datos={datos} perfil={perfil} tamDe={tamDe} vacio="Ninguna solicitud abierta cumple todos tus criterios. Probá aflojar alguno en tu perfil." />}
+      {perfil && <Grupo titulo="Para vos" icono={<Target className="h-5 w-5 text-sky-700" aria-hidden />} bajada="Coinciden con todo lo que pusiste en tu perfil de inversor." filas={paraVos} datos={datos} perfil={perfil} tamDe={tamDe} vacio="Ninguna solicitud abierta cumple todos tus criterios. Probá aflojar alguno en tu perfil." />}
       {!perfil && (
         <Link href="/banco/perfil" className="block rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sky-900 hover:border-sky-400">
-          🎯 Completá tu <b>perfil de inversor</b> y el radar te marca qué productores coinciden con lo que buscás →
+          <Target className="mr-1 inline h-5 w-5 align-[-4px]" aria-hidden /> Completá tu <b>perfil de inversor</b> y el radar te marca qué productores coinciden con lo que buscás →
         </Link>
       )}
-      {(!tam || tam === "pequeno") && <Grupo titulo="🌱 Pequeños productores" bajada="Proyectos chicos que suelen quedar afuera del crédito tradicional: hasta 100 ha o $20 M." filas={pequenos} datos={datos} perfil={perfil} tamDe={tamDe} vacio="No hay pequeños productores con solicitudes abiertas." />}
-      <Grupo titulo="⭐ Destacados" bajada="Score 800+ o score 650+ con al menos 70% de sus fondos verificados." filas={destacados} datos={datos} perfil={perfil} tamDe={tamDe} />
-      <Grupo titulo="🛰️ Constatados por satélite" bajada="El cultivo que ve el satélite coincide con lo que declararon." filas={sateliteOk} datos={datos} perfil={perfil} tamDe={tamDe} vacio="Todavía no hay lotes analizados en solicitudes abiertas." />
-      <Grupo titulo="🆕 Recién llegados" bajada="Las últimas solicitudes que entraron a la plataforma." filas={nuevos} datos={datos} perfil={perfil} tamDe={tamDe} />
-      <Grupo titulo="🔎 En revisión" bajada="Ya las está mirando un banco o se les pidió más información." filas={revision} datos={datos} perfil={perfil} tamDe={tamDe} vacio="Ninguna en revisión." />
-      <Grupo titulo="⚠️ Con alertas" bajada="Score bajo, riesgo hídrico alto o el satélite no coincide con lo declarado." filas={conAlertas} datos={datos} perfil={perfil} tamDe={tamDe} vacio="Sin alertas." />
+      {(!tam || tam === "pequeno") && <Grupo titulo="Pequeños productores" icono={<Sprout className="h-5 w-5 text-campo-600" aria-hidden />} bajada="Proyectos chicos que suelen quedar afuera del crédito tradicional: hasta 100 ha o $20 M." filas={pequenos} datos={datos} perfil={perfil} tamDe={tamDe} vacio="No hay pequeños productores con solicitudes abiertas." />}
+      <Grupo titulo="Destacados" icono={<Star className="h-5 w-5 text-amber-500" aria-hidden />} bajada="Score 800+ o score 650+ con al menos 70% de sus fondos verificados." filas={destacados} datos={datos} perfil={perfil} tamDe={tamDe} />
+      <Grupo titulo="Constatados por satélite" icono={<Satellite className="h-5 w-5 text-sky-700" aria-hidden />} bajada="El cultivo que ve el satélite coincide con lo que declararon." filas={sateliteOk} datos={datos} perfil={perfil} tamDe={tamDe} vacio="Todavía no hay lotes analizados en solicitudes abiertas." />
+      <Grupo titulo="Recién llegados" icono={<Sparkles className="h-5 w-5 text-violet-600" aria-hidden />} bajada="Las últimas solicitudes que entraron a la plataforma." filas={nuevos} datos={datos} perfil={perfil} tamDe={tamDe} />
+      <Grupo titulo="En revisión" icono={<SearchCheck className="h-5 w-5 text-sky-700" aria-hidden />} bajada="Ya las está mirando un banco o se les pidió más información." filas={revision} datos={datos} perfil={perfil} tamDe={tamDe} vacio="Ninguna en revisión." />
+      <Grupo titulo="Con alertas" icono={<AlertTriangle className="h-5 w-5 text-amber-600" aria-hidden />} bajada="Score bajo, riesgo hídrico alto o el satélite no coincide con lo declarado." filas={conAlertas} datos={datos} perfil={perfil} tamDe={tamDe} vacio="Sin alertas." />
     </div>
   );
 }
 
-function Grupo({ titulo, bajada, filas, datos, perfil, vacio, tamDe }: { titulo: string; bajada: string; filas: FilaRanking[]; datos: Map<string, Datos>; perfil: PerfilInversor | null; vacio?: string; tamDe: (f: FilaRanking) => Tamanio }) {
+function Grupo({ titulo, icono, bajada, filas, datos, perfil, vacio, tamDe }: { titulo: string; icono?: React.ReactNode; bajada: string; filas: FilaRanking[]; datos: Map<string, Datos>; perfil: PerfilInversor | null; vacio?: string; tamDe: (f: FilaRanking) => Tamanio }) {
   return (
     <section>
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-stone-900">{titulo} <span className="text-stone-400">({filas.length})</span></h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-stone-900">{icono}{titulo} <span className="text-stone-400">({filas.length})</span></h2>
           <p className="text-sm text-stone-500">{bajada}</p>
         </div>
       </div>
@@ -176,10 +177,10 @@ function Tarjeta({ f, x, perfil, tam }: { f: FilaRanking; x?: Datos; perfil: Per
       <div className="flex flex-wrap gap-1">
         <EstadoBadge estado={f.estado} />
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${TAMANIOS[tam].className}`}>{TAMANIOS[tam].label}</span>
-        {x?.sateliteOk ? <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800">🛰️ Satélite OK</span> : null}
-        {x?.sateliteNo ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800">🛰️ No coincide</span> : null}
-        {x?.riesgoAlto ? <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-medium text-orange-800">🌊 Riesgo hídrico</span> : null}
-        {e?.coincide ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800">🎯 Tu perfil</span> : null}
+        {x?.sateliteOk ? <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800"><Satellite className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />Satélite OK</span> : null}
+        {x?.sateliteNo ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800"><Satellite className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />No coincide</span> : null}
+        {x?.riesgoAlto ? <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-medium text-orange-800"><Waves className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />Riesgo hídrico</span> : null}
+        {e?.coincide ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800"><Target className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />Tu perfil</span> : null}
       </div>
       <p className="mt-auto text-[11px] text-stone-400">Ingresó {fechaHora(f.created_at)}</p>
     </Link>

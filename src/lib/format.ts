@@ -1,3 +1,4 @@
+import { CheckCircle2, FilePlus2, MailQuestion, MessageSquareReply, SearchCheck, XCircle, type LucideIcon } from "lucide-react";
 import type { Categoria, EstadoSolicitud, EstadoVerificacion, RiesgoHidrico, Tenencia } from "./types";
 
 const ars = new Intl.NumberFormat("es-AR", {
@@ -80,13 +81,13 @@ export const CATEGORIA: Record<Categoria, { className: string; texto: string }> 
   D: { className: "bg-red-600 text-white", texto: "Riesgo alto" },
 };
 
-export const ACCIONES: Record<string, { label: string; icono: string; className: string }> = {
-  solicitud_creada: { label: "Nueva solicitud", icono: "📝", className: "bg-stone-100 text-stone-700" },
-  decision_aprobada: { label: "Aprobó", icono: "✅", className: "bg-emerald-100 text-emerald-800" },
-  decision_rechazada: { label: "Rechazó", icono: "⛔", className: "bg-red-100 text-red-800" },
-  decision_info_requerida: { label: "Pidió info", icono: "📨", className: "bg-amber-100 text-amber-800" },
-  verificacion: { label: "Verificación", icono: "🔎", className: "bg-sky-100 text-sky-800" },
-  respuesta_info: { label: "Respondió el pedido de info", icono: "💬", className: "bg-violet-100 text-violet-800" },
+export const ACCIONES: Record<string, { label: string; icono: LucideIcon; className: string; color: string }> = {
+  solicitud_creada: { label: "Nueva solicitud", icono: FilePlus2, className: "bg-stone-100 text-stone-700", color: "text-stone-500" },
+  decision_aprobada: { label: "Aprobó", icono: CheckCircle2, className: "bg-emerald-100 text-emerald-800", color: "text-emerald-600" },
+  decision_rechazada: { label: "Rechazó", icono: XCircle, className: "bg-red-100 text-red-800", color: "text-red-600" },
+  decision_info_requerida: { label: "Pidió info", icono: MailQuestion, className: "bg-amber-100 text-amber-800", color: "text-amber-600" },
+  verificacion: { label: "Verificación", icono: SearchCheck, className: "bg-sky-100 text-sky-800", color: "text-sky-600" },
+  respuesta_info: { label: "Respondió el pedido de info", icono: MessageSquareReply, className: "bg-violet-100 text-violet-800", color: "text-violet-600" },
 };
 
 export const ROLES: Record<string, { label: string; className: string }> = {
@@ -97,3 +98,16 @@ export const ROLES: Record<string, { label: string; className: string }> = {
 
 export const fechaHora = (s: string) =>
   new Date(s).toLocaleString("es-AR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+// Color de una barra según qué tan llena está (0-100): rojo / ámbar / verde, para leer el riesgo de un vistazo
+export const barraColor = (pct: number) =>
+  pct >= 75 ? "bg-emerald-500" : pct >= 50 ? "bg-lime-500" : pct >= 30 ? "bg-amber-400" : "bg-red-500";
+
+// Color por estado de solicitud (pipeline, gráficos)
+export const ESTADO_BARRA: Record<EstadoSolicitud, string> = {
+  pendiente: "bg-stone-400",
+  en_revision: "bg-sky-500",
+  info_requerida: "bg-amber-400",
+  aprobada: "bg-emerald-500",
+  rechazada: "bg-red-500",
+};

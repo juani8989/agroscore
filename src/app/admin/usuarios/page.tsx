@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { UserPlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireSuperadmin } from "@/lib/auth";
 import { fechaHora, ROLES } from "@/lib/format";
@@ -41,7 +42,7 @@ async function Usuarios() {
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-stone-200 bg-white p-5">
-        <h2 className="mb-3 font-semibold text-stone-900">➕ Nuevo usuario</h2>
+        <h2 className="mb-3 flex items-center gap-2 font-semibold text-stone-900"><UserPlus className="h-5 w-5 text-violet-700" aria-hidden /> Nuevo usuario</h2>
         <ActionForm action={crearUsuario} boton="Crear usuario" className="grid items-end gap-2 md:grid-cols-7">
           <input name="email" type="email" required placeholder="email@ejemplo.com" className={`${input} md:col-span-2`} />
           <input name="password" required minLength={6} placeholder="Contraseña" className={input} />

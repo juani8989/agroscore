@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireBanco } from "@/lib/auth";
 import { ACTIVIDADES, millones, pesos } from "@/lib/format";
@@ -60,7 +61,7 @@ async function Ranking({ searchParams }: { searchParams: Promise<Filtros> }) {
       </div>
 
       <form className="flex flex-wrap items-center gap-2 rounded-xl border border-stone-200 bg-white p-3">
-        <input name="q" defaultValue={f.q} placeholder="Buscar emprendedor/productor, proyecto o provincia" className={`${select} min-w-64 flex-1`} />
+        <input name="q" defaultValue={f.q} placeholder="Buscar productor o proyecto" className={`${select} min-w-64 flex-1`} />
         <select name="categoria" defaultValue={f.categoria ?? ""} className={select}>
           <option value="">Todas las categorías</option>
           {["A", "B", "C", "D"].map((c) => (
@@ -87,7 +88,7 @@ async function Ranking({ searchParams }: { searchParams: Promise<Filtros> }) {
             <option key={t} value={t}>{TAMANIOS[t].label} ({TAMANIOS[t].detalle})</option>
           ))}
         </select>
-        <button className="rounded-lg bg-campo-600 px-4 py-2 text-sm font-medium text-white hover:bg-campo-700">Filtrar</button>
+        <button className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800">Filtrar</button>
         {(f.q || f.categoria || f.actividad || f.estado || f.tam) && (
           <Link href="/banco" className="px-2 text-sm text-stone-500 hover:text-stone-800">Limpiar</Link>
         )}
@@ -110,7 +111,7 @@ async function Ranking({ searchParams }: { searchParams: Promise<Filtros> }) {
           <tbody className="divide-y divide-stone-100">
             {visibles.map((r) => (
               <tr key={r.solicitud_id} className="hover:bg-campo-50/50">
-                <td className="px-4 py-3 font-mono text-stone-400">{filas.indexOf(r) + 1}</td>
+                <td className="px-4 py-3 tabular-nums text-stone-400">{filas.indexOf(r) + 1}</td>
                 <td className="px-4 py-3">
                   <p className="font-medium text-stone-900">{r.emprendedor}</p>
                   <p className="text-stone-500">{r.proyecto} · {r.provincia}</p>
@@ -128,9 +129,9 @@ async function Ranking({ searchParams }: { searchParams: Promise<Filtros> }) {
                   <Link
                     href={`/banco/solicitud/${r.solicitud_id}`}
                     prefetch={true}
-                    className="rounded-md border border-stone-300 px-3 py-1.5 font-medium text-stone-700 hover:border-campo-500 hover:text-campo-700"
+                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-stone-300 px-3 py-1.5 font-medium text-stone-700 hover:border-sky-600 hover:text-sky-700"
                   >
-                    Ver ficha →
+                    Ver <ChevronRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </td>
               </tr>

@@ -6,6 +6,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       <AppHeader
         inicio="/admin"
         etiqueta="Superadmin"
+        tono="violeta"
         tabs={[
           { href: "/admin", label: "Resumen", exacto: true },
           { href: "/admin/usuarios", label: "Usuarios" },

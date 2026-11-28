@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireBanco } from "@/lib/auth";
-import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, RIESGO_HIDRICO, TENENCIA, pesos } from "@/lib/format";
+import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, RIESGO_HIDRICO, TENENCIA, barraColor, pesos } from "@/lib/format";
+import { AlertTriangle, Check, History, Leaf, Map as MapIcon, MapPin, OctagonX, Rocket, Satellite, TrendingUp, X } from "lucide-react";
 import { CategoriaBadge, EstadoBadge, VerifBadge } from "@/components/Badges";
 import { analizarLotes, verificar } from "../../actions";
 import { MapaLote } from "@/components/satelital/MapaLote";
@@ -170,7 +171,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             <div className="flex items-center gap-4">
               <div className="text-right">
                 <p className="text-sm text-stone-500">Score</p>
-                <p className="font-mono text-4xl font-semibold tabular-nums text-stone-900">
+                <p className="text-4xl font-semibold tabular-nums text-stone-900">
                   {score?.total ?? "—"}
                   <span className="text-base text-stone-400">/1000</span>
                 </p>
@@ -197,7 +198,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                   a.nivel === "alta" ? "bg-red-50 text-red-800 ring-1 ring-red-200" : "bg-amber-50 text-amber-900 ring-1 ring-amber-200"
                 }`}
               >
-                <span>{a.nivel === "alta" ? "⛔" : "⚠️"}</span>
+                {a.nivel === "alta" ? <OctagonX className="h-4 w-4 shrink-0" aria-hidden /> : <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />}
                 {a.texto}
               </div>
             ))}
@@ -205,8 +206,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         )}
 
         {/* Línea de tiempo */}
-        <section className="grid gap-4 md:grid-cols-3">
-          <Columna titulo="⏪ Para atrás" subtitulo="De dónde viene">
+        <section className="grid items-start gap-4 md:grid-cols-3">
+          <Columna icono={<History className="h-5 w-5" aria-hidden />} titulo="Para atrás" subtitulo="De dónde viene">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Trayectoria</h3>
             {antecedentes.length === 0 && <p className="text-sm text-stone-500">Sin campañas anteriores (primer proyecto).</p>}
             {antecedentes.map((a) => (
@@ -265,18 +266,18 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             )}
           </Columna>
 
-          <Columna titulo="▶️ Presente" subtitulo="Dónde está parado">
+          <Columna icono={<TrendingUp className="h-5 w-5" aria-hidden />} titulo="Presente" subtitulo="Dónde está parado">
             <Fila k="Escala" v={pro.hectareas ? `${Number(pro.hectareas).toLocaleString("es-AR")} ha` : "—"} />
             <Fila k="Ingresos anuales" v={pesos(Number(pro.ingresos_anuales))} />
             <Fila k="Deudas actuales" v={pesos(Number(pro.deudas_actuales))} />
             <Fila k="Capital propio" v={pesos(Number(pro.capital_propio))} />
-            <Fila k="Riego" v={pro.tiene_riego ? "✅ Sí" : "❌ No"} />
-            <Fila k="Seguro agrícola" v={pro.tiene_seguro ? "✅ Sí" : "❌ No"} />
+            <FilaSiNo k="Riego" ok={pro.tiene_riego} />
+            <FilaSiNo k="Seguro agrícola" ok={pro.tiene_seguro} />
             <Fila k="Experiencia" v={`${emp.anios_experiencia} años`} />
             <Fila k="Formación" v={emp.formacion ?? "—"} />
           </Columna>
 
-          <Columna titulo="⏩ Para adelante" subtitulo="Qué propone">
+          <Columna icono={<Rocket className="h-5 w-5" aria-hidden />} titulo="Para adelante" subtitulo="Qué propone">
             <p className="rounded-lg bg-campo-50 p-3 text-sm text-campo-900">{pro.propuesta ?? "Sin propuesta cargada."}</p>
             <Fila k="Proyección de ingresos" v={pesos(Number(pro.proyeccion_ingresos))} />
             <h3 className="pt-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
@@ -314,7 +315,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <h2 className="font-semibold text-stone-900">🗺️ Lotes</h2>
+                <h2 className="flex items-center gap-2 font-semibold text-stone-900"><MapIcon className="h-5 w-5 text-campo-600" aria-hidden /> Lotes</h2>
                 <p className="text-xs text-stone-500">Dónde produce y con qué tenencia · el crédito termina en {fechaCorta(venceCredito)}</p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -323,7 +324,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                 </p>
                 <ActionForm
                   action={analizarLotes}
-                  boton={analisis.size ? "🛰️ Actualizar análisis" : "🛰️ Analizar lotes"}
+                  boton={analisis.size ? "Actualizar análisis satelital" : "Analizar lotes con satélite"}
                   botonClass="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
                   className="flex flex-wrap items-center gap-2"
                 >
@@ -348,16 +349,16 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                   <div className="mt-3 space-y-1.5">
                     <Fila
                       k="Tenencia"
-                      v={`${TENENCIA[l.tenencia]}${l.contrato_hasta ? ` · hasta ${fechaCorta(l.contrato_hasta)}` : ""}${arriendoCorto(l) ? " ⚠️" : ""}`}
+                      v={`${TENENCIA[l.tenencia]}${l.contrato_hasta ? ` · hasta ${fechaCorta(l.contrato_hasta)}` : ""}${arriendoCorto(l) ? " (vence antes del crédito)" : ""}`}
                     />
                     <div className="flex items-center justify-between gap-3 border-b border-stone-100 pb-2">
                       <span className="text-stone-500">Índice productivo</span>
                       {l.indice_productivo != null ? (
                         <span className="flex items-center gap-2">
                           <span className="h-1.5 w-16 overflow-hidden rounded-full bg-stone-100">
-                            <span className="block h-full rounded-full bg-campo-500" style={{ width: `${l.indice_productivo}%` }} />
+                            <span className={`block h-full rounded-full ${barraColor(l.indice_productivo)}`} style={{ width: `${l.indice_productivo}%` }} />
                           </span>
-                          <span className="font-mono font-medium tabular-nums text-stone-900">{l.indice_productivo}</span>
+                          <span className="font-medium tabular-nums text-stone-900">{l.indice_productivo}</span>
                         </span>
                       ) : (
                         <span className="text-stone-400">Sin dato</span>
@@ -374,7 +375,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                           rel="noopener noreferrer"
                           className="text-xs text-campo-700 hover:underline"
                         >
-                          {l.poligono ? "🗺️ Google Maps" : "📍 Ubicación aproximada"}
+                          <span className="inline-flex items-center gap-1">{l.poligono ? <><MapIcon className="h-3.5 w-3.5" aria-hidden /> Google Maps</> : <><MapPin className="h-3.5 w-3.5" aria-hidden /> Ubicación aproximada</>}</span>
                         </a>
                       ) : (
                         <span className="text-xs text-stone-400">Sin ubicación</span>
@@ -397,7 +398,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                       href={`/analisis/${slug(l.nombre)}`}
                       className="mt-3 flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-800 hover:border-sky-400"
                     >
-                      <span>🛰️ Ver análisis satelital completo</span>
+                      <span className="inline-flex items-center gap-1.5"><Satellite className="h-4 w-4" aria-hidden /> Ver análisis satelital completo</span>
                       <span className="text-sky-600">imágenes Sentinel, NDVI, agua, terreno, clima →</span>
                     </Link>
                   )}
@@ -430,12 +431,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                 <div key={k}>
                   <div className="flex justify-between text-sm">
                     <span className="text-stone-600">{PILARES[k] ?? k}</span>
-                    <span className="font-mono tabular-nums text-stone-900">
+                    <span className="tabular-nums text-stone-900">
                       {p.puntos}<span className="text-stone-400">/{p.max}</span>
                     </span>
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-stone-100">
-                    <div className="h-full rounded-full bg-campo-500" style={{ width: `${(p.puntos / p.max) * 100}%` }} />
+                    <div className={`h-full rounded-full ${barraColor((p.puntos / p.max) * 100)}`} style={{ width: `${(p.puntos / p.max) * 100}%` }} />
                   </div>
                 </div>
               ))}
@@ -476,9 +477,9 @@ function HuellaProyecto({ huellas }: { huellas: { lote: string; h: HuellaCarbono
   const ha = huellas.reduce((s, x) => s + x.h.hectareas, 0);
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-5">
-      <h2 className="font-semibold text-stone-900">🌍 Huella de carbono estimada</h2>
+      <h2 className="flex items-center gap-2 font-semibold text-stone-900"><Leaf className="h-5 w-5 text-emerald-600" aria-hidden /> Huella de carbono estimada</h2>
       <p className="text-xs text-stone-500">IPCC 2019 Nivel 1 · ± 40% · orientativa para financiamiento verde</p>
-      <p className={`mt-3 font-mono text-3xl font-semibold tabular-nums ${total < 0 ? "text-emerald-700" : "text-stone-900"}`}>
+      <p className={`mt-3 text-3xl font-semibold tabular-nums ${total < 0 ? "text-emerald-700" : "text-stone-900"}`}>
         {total < 0 ? "−" : ""}
         {Math.abs(total).toLocaleString("es-AR")}
         <span className="text-base font-normal text-stone-500"> t CO2e/año</span>
@@ -492,7 +493,7 @@ function HuellaProyecto({ huellas }: { huellas: { lote: string; h: HuellaCarbono
             <span className="text-stone-700">
               {x.lote} <span className="text-xs text-stone-400">· {x.h.sistema}</span>
             </span>
-            <span className={`whitespace-nowrap font-mono ${x.h.totalTco2e < 0 ? "text-emerald-700" : "text-stone-900"}`}>{x.h.totalTco2e.toLocaleString("es-AR")} t</span>
+            <span className={`whitespace-nowrap ${x.h.totalTco2e < 0 ? "text-emerald-700" : "text-stone-900"}`}>{x.h.totalTco2e.toLocaleString("es-AR")} t</span>
           </li>
         ))}
       </ul>
@@ -506,7 +507,7 @@ function ImpactoSatelital({ score }: { score: Score }) {
   const delta = score.total - a.total_sin_satelite;
   return (
     <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-5">
-      <h2 className="font-semibold text-stone-900">🛰️ Verificación satelital</h2>
+      <h2 className="flex items-center gap-2 font-semibold text-stone-900"><Satellite className="h-5 w-5 text-sky-700" aria-hidden /> Verificación satelital</h2>
       <p className="text-xs text-stone-500">
         {a.analizados} de {a.lotes} lote(s) analizados · lo declarado contrastado con Sentinel, relieve y clima
       </p>
@@ -514,7 +515,7 @@ function ImpactoSatelital({ score }: { score: Score }) {
         <p className="mt-3 text-sm text-stone-600">Todavía sin análisis: el score usa sólo lo declarado. Usá “Analizar lotes” para constatarlo.</p>
       ) : (
         <>
-          <div className="mt-4 flex items-baseline gap-2 font-mono tabular-nums">
+          <div className="mt-4 flex items-baseline gap-2 tabular-nums">
             <span className="text-lg text-stone-400 line-through decoration-1">{a.total_sin_satelite}</span>
             <span className="text-stone-400">→</span>
             <span className="text-3xl font-semibold text-stone-900">{score.total}</span>
@@ -531,7 +532,7 @@ function ImpactoSatelital({ score }: { score: Score }) {
                   <span className="text-stone-700">
                     {it.texto} <span className="text-xs text-stone-400">· {PILARES[it.pilar] ?? it.pilar}</span>
                   </span>
-                  <span className={`whitespace-nowrap font-mono font-medium ${it.puntos > 0 ? "text-emerald-700" : "text-red-700"}`}>
+                  <span className={`whitespace-nowrap font-medium ${it.puntos > 0 ? "text-emerald-700" : "text-red-700"}`}>
                     {it.puntos > 0 ? "+" : ""}
                     {it.puntos}
                   </span>
@@ -539,7 +540,7 @@ function ImpactoSatelital({ score }: { score: Score }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-emerald-800">✓ Lo declarado coincide con lo que se ve: sin ajustes.</p>
+            <p className="mt-3 text-sm text-emerald-800">Lo declarado coincide con lo que se ve: sin ajustes.</p>
           )}
         </>
       )}
@@ -568,11 +569,22 @@ function BotonVerif({ tabla, id, solicitudId, estado }: { tabla: string; id: str
 const fechaCorta = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("es-AR", { month: "short", year: "numeric" });
 
-function Columna({ titulo, subtitulo, children }: { titulo: string; subtitulo: string; children: React.ReactNode }) {
+function FilaSiNo({ k, ok }: { k: string; ok: boolean }) {
+  return (
+    <div className="flex justify-between gap-3 border-b border-stone-100 pb-2 text-sm last:border-0">
+      <span className="text-stone-500">{k}</span>
+      <span className={`inline-flex items-center gap-1 font-medium ${ok ? "text-emerald-700" : "text-red-700"}`}>
+        {ok ? <Check className="h-4 w-4" aria-hidden /> : <X className="h-4 w-4" aria-hidden />} {ok ? "Sí" : "No"}
+      </span>
+    </div>
+  );
+}
+
+function Columna({ icono, titulo, subtitulo, children }: { icono?: React.ReactNode; titulo: string; subtitulo: string; children: React.ReactNode }) {
   return (
     <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
       <div>
-        <h2 className="font-semibold text-stone-900">{titulo}</h2>
+        <h2 className="flex items-center gap-2 font-semibold text-stone-900"><span className="text-campo-600">{icono}</span>{titulo}</h2>
         <p className="text-xs text-stone-500">{subtitulo}</p>
       </div>
       {children}

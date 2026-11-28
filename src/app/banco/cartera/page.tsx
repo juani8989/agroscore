@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireBanco } from "@/lib/auth";
-import { ACTIVIDADES, ESTADO_SOLICITUD, millones, pesos } from "@/lib/format";
+import { ACTIVIDADES, ESTADO_BARRA, ESTADO_SOLICITUD, millones, pesos } from "@/lib/format";
 import { CategoriaBadge } from "@/components/Badges";
 import type { EstadoSolicitud, FilaRanking } from "@/lib/types";
 
@@ -86,7 +86,7 @@ async function Cartera() {
                   <span className="tabular-nums text-stone-900">{millones(p.monto)}</span>
                 </div>
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-stone-100">
-                  <div className="h-full rounded-full bg-campo-500" style={{ width: `${(p.monto / maxPipe) * 100}%` }} />
+                  <div className={`h-full rounded-full ${ESTADO_BARRA[p.e]}`} style={{ width: `${(p.monto / maxPipe) * 100}%` }} />
                 </div>
               </div>
             ))}

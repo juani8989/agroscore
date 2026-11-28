@@ -4,6 +4,7 @@ import { MapaLote } from "./MapaLote";
 import { VerEnGoogle } from "./VerEnGoogle";
 import type { VerificacionCatastral } from "@/lib/satelital/catastro";
 import { pesos } from "@/lib/format";
+import { Landmark, MapPin } from "lucide-react";
 
 /**
  * Ubicación del lote, de cerca a lejos:
@@ -17,7 +18,10 @@ export function Ubicacion({ r }: { r: ResultadoGuardado }) {
     <section className="space-y-4">
       <div className="rounded-2xl border border-stone-200 bg-white p-4">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-semibold text-stone-900">📍 Dónde está el campo</h2>
+          <h2 className="inline-flex items-center gap-1.5 font-semibold text-stone-900">
+            <MapPin className="h-5 w-5 text-campo-600" aria-hidden />
+            Dónde está el campo
+          </h2>
           <p className="text-xs text-stone-500">
             Contorno en naranja · {r.haPoligono.toLocaleString("es-AR")} ha · {r.lote.provincia}
             {r.poligonoAproximado && " · área aproximada (el lote no tiene polígono cargado)"}
@@ -61,7 +65,10 @@ function Catastro({ v }: { v: VerificacionCatastral }) {
   if (!v.disponible) {
     return (
       <div className="mt-4 rounded-xl border border-dashed border-stone-300 p-4 text-sm">
-        <p className="font-medium text-stone-800">🏛️ Verificación catastral: no disponible</p>
+        <p className="inline-flex items-center gap-1.5 font-medium text-stone-800">
+          <Landmark className="h-4 w-4 text-stone-500" aria-hidden />
+          Verificación catastral: no disponible
+        </p>
         <p className="mt-1 text-stone-600">{v.motivo} Se verifica con el título o contrato de arriendo que sube el productor.</p>
       </div>
     );
@@ -70,7 +77,10 @@ function Catastro({ v }: { v: VerificacionCatastral }) {
   return (
     <div className={`mt-4 rounded-xl border p-4 ${ok ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/60"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-medium text-stone-900">🏛️ Verificación catastral</p>
+        <p className="inline-flex items-center gap-1.5 font-medium text-stone-900">
+          <Landmark className="h-4 w-4 text-campo-600" aria-hidden />
+          Verificación catastral
+        </p>
         <p className="text-xs text-stone-500">
           {v.fuente} · consultado {v.consultado}
         </p>
