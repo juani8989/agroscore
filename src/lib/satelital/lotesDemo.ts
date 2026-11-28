@@ -3,6 +3,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { AnalisisLote } from "./analizar";
+import type { VerificacionCatastral } from "./catastro";
+import type { HuellaCarbono } from "./carbono";
 import { cuadradoDesde } from "./geo";
 
 export type LoteDemo = {
@@ -17,6 +19,8 @@ export type LoteDemo = {
   lat: number;
   lng: number;
   conPoligono: boolean;
+  /** Contorno real trazado sobre imagen satelital ([lng, lat]); si no hay, se usa un rectángulo aproximado */
+  contorno: [number, number][] | null;
 };
 
 export type ResultadoGuardado = AnalisisLote & {
@@ -28,6 +32,10 @@ export type ResultadoGuardado = AnalisisLote & {
   area?: { bbox: [number, number, number, number]; radioKm: number };
   /** Vista regional (~100 km, imagen region_color_real.png) */
   region?: { bbox: [number, number, number, number]; radioKm: number };
+  /** Contraste del polígono con el parcelario oficial */
+  catastro?: VerificacionCatastral;
+  /** Huella de carbono estimada (IPCC Tier 1) */
+  huella?: HuellaCarbono | null;
 };
 
 export const slug = (s: string) =>
@@ -37,7 +45,7 @@ const raiz = () => process.cwd();
 
 export async function lotesDemo(): Promise<LoteDemo[]> {
   const sql = await readFile(path.join(raiz(), "supabase/seed_lotes.sql"), "utf8");
-  const filas = JSON.parse(sql.split("$json$")[1]) as [string, string, number, string, string | null, string, string, string, number, number, number, string, string, boolean][];
+  const filas = JSON.parse(sql.split("$json$")[1]) as [string, string, number, string, string | null, string, string, string, number, number, number, string, string, boolean, [number, number][]?][];
   return filas.map((f) => ({
     id: slug(f[1]),
     proyecto: f[0],
@@ -50,6 +58,7 @@ export async function lotesDemo(): Promise<LoteDemo[]> {
     lat: f[8],
     lng: f[9],
     conPoligono: f[13],
+    contorno: f[14] ?? null,
   }));
 }
 
@@ -62,7 +71,11 @@ export const aEntrada = (l: LoteDemo) => ({
   provincia: l.provincia,
   lat: l.lat,
   lng: l.lng,
-  poligono: l.conPoligono ? cuadradoDesde(l.lat, l.lng, l.hectareas) : null,
+  poligono: l.contorno
+    ? { type: "Polygon" as const, coordinates: [l.contorno] }
+    : l.conPoligono
+      ? cuadradoDesde(l.lat, l.lng, l.hectareas)
+      : null,
 });
 
 export async function resultados(): Promise<ResultadoGuardado[]> {

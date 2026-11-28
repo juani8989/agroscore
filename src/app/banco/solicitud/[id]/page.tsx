@@ -6,6 +6,8 @@ import { requireBanco } from "@/lib/auth";
 import { ACTIVIDADES, CATEGORIA, FUENTES, PILARES, RIESGO_HIDRICO, TENENCIA, pesos } from "@/lib/format";
 import { CategoriaBadge, EstadoBadge, VerifBadge } from "@/components/Badges";
 import { analizarLotes, verificar } from "../../actions";
+import { MapaLote } from "@/components/satelital/MapaLote";
+import { estimarHuella, type HuellaCarbono } from "@/lib/satelital/carbono";
 import { ActionForm } from "@/components/ActionForm";
 import { AnalisisLote, type FilaAnalisis } from "./AnalisisLote";
 import { readdir } from "node:fs/promises";
@@ -81,6 +83,21 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     ? await supabase.from("lote_analisis_ultimo").select("*").in("lote_id", lotes.map((l) => l.id))
     : { data: [] };
   const analisis = new Map(((analisisData ?? []) as FilaAnalisis[]).map((a) => [a.lote_id, a]));
+  // Huella de carbono estimada por lote (IPCC Tier 1): usa el cultivo detectado por satélite si hay análisis
+  const huellas = lotes
+    .map((l) => ({
+      lote: l.nombre,
+      h: estimarHuella({
+        actividad: pro.actividad,
+        proyecto: pro.nombre,
+        usoActual: l.uso_actual,
+        claseSatelital: analisis.get(l.id)?.cultivo_detectado ?? null,
+        hectareas: Number(l.hectareas),
+        hectareasProyecto: pro.hectareas ? Number(pro.hectareas) : null,
+        tieneRiego: pro.tiene_riego,
+      }),
+    }))
+    .filter((x): x is { lote: string; h: HuellaCarbono } => x.h != null);
   // Lotes con tablero satelital completo (resultados guardados en data/analisis/<slug>.json)
   const conTablero = new Set(
     await readdir(path.join(process.cwd(), "data/analisis"))
@@ -357,13 +374,22 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                           rel="noopener noreferrer"
                           className="text-xs text-campo-700 hover:underline"
                         >
-                          {l.poligono ? "📍 Ver en mapa" : "📍 Ubicación aproximada"}
+                          {l.poligono ? "🗺️ Google Maps" : "📍 Ubicación aproximada"}
                         </a>
                       ) : (
                         <span className="text-xs text-stone-400">Sin ubicación</span>
                       )}
                     </div>
                   </div>
+
+                  {l.poligono && (
+                    <div className="mt-3">
+                      <MapaLote nombre={l.nombre} anillo={l.poligono.coordinates[0]} alto={220} />
+                      <a href={`/banco/lote/${l.id}/kml`} className="mt-1.5 inline-block text-xs text-campo-700 hover:underline" title="Abrilo en Google Earth o Google My Maps para verlo delimitado">
+                        ⬇️ Contorno para Google Earth / My Maps (KML)
+                      </a>
+                    </div>
+                  )}
 
                   {analisis.get(l.id) && <AnalisisLote a={analisis.get(l.id)!} />}
                   {conTablero.has(slug(l.nombre)) && (
@@ -395,6 +421,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       {/* Lateral */}
       <aside className="space-y-6">
         {score?.ajustes_satelitales && score.ajustes_satelitales.lotes > 0 && <ImpactoSatelital score={score} />}
+        {huellas.length > 0 && <HuellaProyecto huellas={huellas} />}
         {score && (
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="font-semibold text-stone-900">Cómo se compone el score</h2>
@@ -440,6 +467,36 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         </section>
       </aside>
     </div>
+  );
+}
+
+// Huella de carbono estimada del proyecto (suma de sus lotes)
+function HuellaProyecto({ huellas }: { huellas: { lote: string; h: HuellaCarbono }[] }) {
+  const total = huellas.reduce((s, x) => s + x.h.totalTco2e, 0);
+  const ha = huellas.reduce((s, x) => s + x.h.hectareas, 0);
+  return (
+    <section className="rounded-2xl border border-stone-200 bg-white p-5">
+      <h2 className="font-semibold text-stone-900">🌍 Huella de carbono estimada</h2>
+      <p className="text-xs text-stone-500">IPCC 2019 Nivel 1 · ± 40% · orientativa para financiamiento verde</p>
+      <p className={`mt-3 font-mono text-3xl font-semibold tabular-nums ${total < 0 ? "text-emerald-700" : "text-stone-900"}`}>
+        {total < 0 ? "−" : ""}
+        {Math.abs(total).toLocaleString("es-AR")}
+        <span className="text-base font-normal text-stone-500"> t CO2e/año</span>
+      </p>
+      <p className="text-xs text-stone-500">
+        {total < 0 ? "captura neta" : "emisiones"} · {(total / Math.max(ha, 1)).toFixed(2).replace(".", ",")} t/ha
+      </p>
+      <ul className="mt-3 space-y-1.5 text-sm">
+        {huellas.map((x) => (
+          <li key={x.lote} className="flex justify-between gap-3">
+            <span className="text-stone-700">
+              {x.lote} <span className="text-xs text-stone-400">· {x.h.sistema}</span>
+            </span>
+            <span className={`whitespace-nowrap font-mono ${x.h.totalTco2e < 0 ? "text-emerald-700" : "text-stone-900"}`}>{x.h.totalTco2e.toLocaleString("es-AR")} t</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

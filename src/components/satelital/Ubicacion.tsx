@@ -1,35 +1,126 @@
 import type { ResultadoGuardado } from "@/lib/satelital/lotesDemo";
 import { mPorGradoLng } from "@/lib/satelital/geo";
+import { MapaLote } from "./MapaLote";
+import { VerEnGoogle } from "./VerEnGoogle";
+import type { VerificacionCatastral } from "@/lib/satelital/catastro";
+import { pesos } from "@/lib/format";
 
 /**
- * Dos niveles de zoom para ubicar el lote:
- *  1) Regional (~120 km): mapa de OpenStreetMap con marcador (rutas, pueblos, ríos).
- *  2) Panorama del área (~10 km): imagen Sentinel-2 color real con el contorno del lote.
+ * Ubicación del lote, de cerca a lejos:
+ *  1) Mapa interactivo con el contorno del lote (satélite + rutas + localidades), con zoom libre.
+ *  2) Exportar el contorno a Google Earth / Google My Maps (KML) y abrir la zona en Google.
+ *  3) Vistas Sentinel-2: regional (~100 km) y panorama (~10 km).
  */
 export function Ubicacion({ r }: { r: ResultadoGuardado }) {
-  const [lng, lat] = centro(r);
-  const verMas = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=10/${lat}/${lng}`;
+  const anillo = r.poligono.coordinates[0] as [number, number][];
   return (
-    <section className="grid gap-4 lg:grid-cols-2">
-      {r.region && r.imagenes.includes("region_color_real") && (
-        <figure className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
-          <Vista r={r} vista="region" />
-          <figcaption className="flex items-center justify-between gap-2 p-3 text-sm">
-            <span>
+    <section className="space-y-4">
+      <div className="rounded-2xl border border-stone-200 bg-white p-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold text-stone-900">📍 Dónde está el campo</h2>
+          <p className="text-xs text-stone-500">
+            Contorno en naranja · {r.haPoligono.toLocaleString("es-AR")} ha · {r.lote.provincia}
+            {r.poligonoAproximado && " · área aproximada (el lote no tiene polígono cargado)"}
+          </p>
+        </div>
+        <MapaLote
+          nombre={r.lote.nombre}
+          anillo={anillo}
+          parcelas={r.catastro?.disponible ? r.catastro.parcelas.map((p) => ({ anillo: p.anillo, etiqueta: `Parcela ${p.nomenclatura} · ${p.superficieHa} ha` })) : []}
+        />
+        {r.catastro?.disponible && (
+          <p className="mt-1.5 flex items-center gap-2 text-xs text-stone-500">
+            <span className="inline-block h-0 w-5 border-t-2 border-dashed border-stone-400" /> Parcelas del catastro oficial ({r.catastro.fuente.split(" · ")[0]})
+          </p>
+        )}
+        {r.catastro && <Catastro v={r.catastro} />}
+        <div className="mt-4">
+          <VerEnGoogle anillo={anillo} kmlHref={`/analisis/${r.id}/kml`} />
+        </div>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {r.region && r.imagenes.includes("region_color_real") && (
+          <figure className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <Vista r={r} vista="region" />
+            <figcaption className="p-3 text-sm">
               <span className="font-medium text-stone-900">Ubicación regional</span>
               <span className="text-stone-500">
                 {" "}
-                · {r.region.radioKm * 2} × {r.region.radioKm * 2} km · cerca de {r.lote.provincia}
+                · {r.region.radioKm * 2} × {r.region.radioKm * 2} km · Sentinel-2
               </span>
-            </span>
-            <a href={verMas} target="_blank" rel="noopener noreferrer" className="text-xs text-campo-700 hover:underline">
-              Ver en OpenStreetMap ↗
-            </a>
-          </figcaption>
-        </figure>
-      )}
-      <Panorama r={r} />
+            </figcaption>
+          </figure>
+        )}
+        <Panorama r={r} />
+      </div>
     </section>
+  );
+}
+
+function Catastro({ v }: { v: VerificacionCatastral }) {
+  if (!v.disponible) {
+    return (
+      <div className="mt-4 rounded-xl border border-dashed border-stone-300 p-4 text-sm">
+        <p className="font-medium text-stone-800">🏛️ Verificación catastral: no disponible</p>
+        <p className="mt-1 text-stone-600">{v.motivo} Se verifica con el título o contrato de arriendo que sube el productor.</p>
+      </div>
+    );
+  }
+  const ok = v.resultado === "coincide" || v.resultado === "varias_parcelas";
+  return (
+    <div className={`mt-4 rounded-xl border p-4 ${ok ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/60"}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-medium text-stone-900">🏛️ Verificación catastral</p>
+        <p className="text-xs text-stone-500">
+          {v.fuente} · consultado {v.consultado}
+        </p>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
+        <div>
+          <p className="text-xs text-stone-500">Lote sobre parcelas rurales</p>
+          <p className="text-xl font-semibold tabular-nums text-stone-900">{v.coberturaPct}%</p>
+        </div>
+        <div>
+          <p className="text-xs text-stone-500">Parcelas que abarca</p>
+          <p className="text-xl font-semibold tabular-nums text-stone-900">{v.parcelas.length}</p>
+        </div>
+        <div>
+          <p className="text-xs text-stone-500">En la parcela principal</p>
+          <p className="text-xl font-semibold tabular-nums text-stone-900">{v.parcelaPrincipalPct}%</p>
+        </div>
+        <div>
+          <p className="text-xs text-stone-500">Valuación fiscal (tierra usada)</p>
+          <p className="text-xl font-semibold tabular-nums text-stone-900">{v.valuacionFiscalProrrateada != null ? pesos(v.valuacionFiscalProrrateada) : "—"}</p>
+        </div>
+      </div>
+      <p className={`mt-3 text-sm font-medium ${ok ? "text-emerald-800" : "text-amber-900"}`}>{v.lectura}</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="text-left text-stone-500">
+            <tr>
+              <th className="py-1 pr-3 font-medium">Nomenclatura catastral</th>
+              <th className="py-1 pr-3 font-medium">Designación</th>
+              <th className="py-1 pr-3 text-right font-medium">Superficie</th>
+              <th className="py-1 pr-3 text-right font-medium">% del lote</th>
+              <th className="py-1 pr-3 text-right font-medium">% de la parcela</th>
+              <th className="py-1 text-right font-medium">Valuación fiscal</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-200/70 tabular-nums text-stone-700">
+            {v.parcelas.map((p) => (
+              <tr key={p.nomenclatura}>
+                <td className="py-1 pr-3 font-mono">{p.nomenclatura}</td>
+                <td className="py-1 pr-3">{p.designacion ?? "—"}</td>
+                <td className="py-1 pr-3 text-right">{p.superficieHa} ha</td>
+                <td className="py-1 pr-3 text-right">{p.pctDelLote}%</td>
+                <td className="py-1 pr-3 text-right">{p.pctDeLaParcela}%</td>
+                <td className="py-1 text-right">{p.valuacionFiscal != null ? pesos(p.valuacionFiscal) : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 

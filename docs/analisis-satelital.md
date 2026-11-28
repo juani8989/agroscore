@@ -119,6 +119,38 @@ Prueba local con los 3 análisis reales: Sofía Quiroga 750 → 695 (declara Mal
 Martina Ferreyra 941 → 906 (riesgo de inundación mayor al declarado), Pedro Maidana 335 → 372
 (riesgo menor al declarado y cultivo constatado).
 
+## Verificación catastral (`catastro.ts`)
+
+El polígono declarado se contrasta con el **parcelario oficial**:
+
+- **Córdoba:** IDECOR publica la capa `idecor:parcelas` por WFS abierto
+  (`https://idecor-ws.mapascordoba.gob.ar/geoserver/idecor/wfs`): nomenclatura catastral, designación,
+  superficie y valuación fiscal (sin datos del titular). Se muestrea el lote con una grilla y se calcula
+  qué % cae en cada parcela, el % sobre parcelas rurales y la **valuación fiscal de la tierra usada**
+  (referencia de garantía).
+- **Mendoza:** IDEMendoza (ATM) comparte WMS/WFS sólo con organismos adheridos → no disponible.
+- **Corrientes:** sin geoservicio público de parcelas → no disponible.
+
+Resultado: `coincide` (≥ 85% en una parcela), `varias_parcelas`, `parcial` o `fuera_de_catastro`
+(alerta alta). En el mapa del tablero las parcelas oficiales se dibujan en blanco punteado.
+Script: `npx tsx scripts/catastro-lotes.ts`.
+
+## Huella de carbono estimada (`carbono.ts`)
+
+Estimación IPCC 2019 Nivel 1 (± 40%), GWP100 del AR6 (CH4 = 27, N2O = 273), por lote y por año:
+
+| Sistema | Qué se cuenta |
+|---|---|
+| Granos (soja, maíz, trigo, girasol, algodón, doble cultivo) | fertilizante N (N2O + fabricación + urea), gasoil, N2O de rastrojos, semilla/agroquímicos |
+| Ganadería / tambo / búfalos | CH4 entérico por cabeza, estiércol (CH4 y N2O), manejo. Cabezas declaradas (ej. "120 vacas") repartidas por superficie, o carga típica por zona |
+| Forestal | **captura** por crecimiento (pino ~29 t CO2/ha/año) menos manejo |
+| Frutales / viñedo / hidroponía | fertilizante, gasoil, riego, energía; menos carbono en madera perenne |
+
+Si el lote tiene análisis satelital, el sistema sale del cultivo **detectado**; si no, del declarado.
+Se muestra en la pestaña "Huella de carbono" de cada lote (total, por ha, por unidad producida,
+desglose y equivalencias) y como resumen por proyecto en la ficha del banco.
+Script: `npx tsx scripts/huella-lotes.ts`.
+
 ## Resultados en la base
 
 MigraciÃ³n [`20261128170000_analisis_lotes.sql`](../supabase/migrations/20261128170000_analisis_lotes.sql):
