@@ -442,6 +442,13 @@ create policy "dec: crear"    on public.decisiones for insert to authenticated w
 
 grant execute on function public.calcular_score(uuid) to authenticated;
 
+-- Permisos de la Data API (el proyecto no da acceso automático a tablas nuevas).
+-- RLS sigue decidiendo qué filas ve cada uno.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select on public.ranking to authenticated;
+grant usage on all sequences in schema public to authenticated;
+
 -- =====================================================================
 -- Storage: bucket privado para comprobantes
 --   Cada emprendedor sube a la carpeta <su user id>/...
