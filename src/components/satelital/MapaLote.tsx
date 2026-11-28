@@ -18,6 +18,15 @@ type Props = {
 
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
 
+/** Superficie aproximada de un anillo [lng, lat] en hectáreas. */
+function hectareasAnillo(anillo: [number, number][]) {
+  const lat0 = ((anillo.reduce((s, p) => s + p[1], 0) / anillo.length) * Math.PI) / 180;
+  const kx = 111_320 * Math.cos(lat0), ky = 111_320;
+  let s = 0;
+  for (let i = 0; i < anillo.length - 1; i++) s += anillo[i][0] * kx * anillo[i + 1][1] * ky - anillo[i + 1][0] * kx * anillo[i][1] * ky;
+  return Math.abs(s) / 2 / 10_000;
+}
+
 export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<LMap | null>(null);
@@ -44,11 +53,21 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
 
       for (const p of parcelas) {
         L.polygon(p.anillo.map(([lng, lat]) => [lat, lng] as [number, number]), { color: "#ffffff", weight: 2, dashArray: "6 5", fill: false })
-          .bindTooltip(p.etiqueta, { sticky: true })
+          .bindTooltip(`Catastro oficial · ${p.etiqueta}`, { sticky: true })
           .addTo(m);
       }
       const poligono = L.polygon(latlngs, { color: "#f59e0b", weight: 3, fillColor: "#f59e0b", fillOpacity: 0.18 }).addTo(m);
       poligono.bindTooltip(nombre, { permanent: true, direction: "top", className: "font-semibold" });
+      // Hover: aclarar que el contorno naranja es lo que declaró el productor
+      const haDeclaradas = hectareasAnillo(anillo).toLocaleString("es-AR", { maximumFractionDigits: 1 });
+      poligono.on("mouseover", () => {
+        poligono.setTooltipContent(`<strong>Terreno declarado por el productor</strong><br/>${nombre} · ${haDeclaradas} ha`);
+        poligono.setStyle({ fillOpacity: 0.3 });
+      });
+      poligono.on("mouseout", () => {
+        poligono.setTooltipContent(nombre);
+        poligono.setStyle({ fillOpacity: 0.18 });
+      });
       m.fitBounds(poligono.getBounds(), { padding: [40, 40] });
       mapa.current = m;
     })();
