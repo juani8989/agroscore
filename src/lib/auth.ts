@@ -27,7 +27,7 @@ export function inicioPorRol(rol: Rol | undefined | null) {
 // Banco o superadmin (el superadmin tiene todos los permisos del banco)
 export async function requireBanco(): Promise<Perfil> {
   const perfil = await getPerfil();
-  if (!perfil) redirect("/login");
+  if (!perfil) redirect("/login/inversor");
   if (perfil.rol !== "banco" && perfil.rol !== "superadmin") redirect(inicioPorRol(perfil.rol));
   return perfil;
 }

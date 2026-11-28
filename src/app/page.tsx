@@ -13,12 +13,6 @@ export default function Home() {
           >
             🛡️ Superadmin
           </Link>
-          <Link
-            href="/login"
-            className="rounded-lg bg-campo-600 px-4 py-2 text-sm font-medium text-white hover:bg-campo-700"
-          >
-            Ingresar
-          </Link>
         </div>
       </header>
 
@@ -36,16 +30,16 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/login?rol=banco"
-              className="rounded-lg bg-campo-600 px-5 py-3 font-medium text-white hover:bg-campo-700"
+              href="/login/inversor"
+              className="rounded-lg bg-sky-700 px-5 py-3 font-medium text-white hover:bg-sky-800"
             >
-              Soy banco / inversor
+              🏦 Soy banco / inversor
             </Link>
             <Link
-              href="/login?rol=emprendedor"
-              className="rounded-lg border border-stone-300 bg-white px-5 py-3 font-medium text-stone-800 hover:border-campo-500"
+              href="/login/emprendedor"
+              className="rounded-lg bg-campo-600 px-5 py-3 font-medium text-white hover:bg-campo-700"
             >
-              Soy emprendedor
+              🌱 Soy emprendedor
             </Link>
           </div>
         </div>

@@ -9,7 +9,7 @@ import type { EstadoVerificacion } from "@/lib/types";
 export async function cerrarSesion() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/");
 }
 
 // El banco marca una fuente de fondos (o un antecedente) como verificada / rechazada y se recalcula el score.

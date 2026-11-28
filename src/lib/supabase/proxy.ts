@@ -32,7 +32,7 @@ export async function updateSession(request: NextRequest) {
   const protegida = path.startsWith("/banco") || path.startsWith("/emprendedor") || path.startsWith("/admin");
   if (!user && protegida) {
     const url = request.nextUrl.clone();
-    url.pathname = path.startsWith("/admin") ? "/superadmin" : "/login";
+    url.pathname = path.startsWith("/admin") ? "/superadmin" : path.startsWith("/banco") ? "/login/inversor" : "/login/emprendedor";
     return NextResponse.redirect(url);
   }
 
