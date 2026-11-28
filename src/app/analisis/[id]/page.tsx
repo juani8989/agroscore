@@ -142,11 +142,27 @@ function Imagenes({ r, filtros }: { r: ResultadoGuardado; filtros: FiltroId[] })
   );
 }
 
+/** Si el contorno declarado y las parcelas catastrales difieren en superficie más de un 5%. */
+function alertaContorno(r: ResultadoGuardado): { nivel: "alta" | "media"; texto: string } | null {
+  if (!r.catastro?.disponible || !r.catastro.parcelas.length) return null;
+  const haCatastro = r.catastro.parcelas.reduce((s, p) => s + p.superficieHa, 0);
+  const haDeclarado = r.haPoligono;
+  const dif = (haDeclarado - haCatastro) / haCatastro;
+  if (Math.abs(dif) <= 0.05) return null;
+  const f = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 1 });
+  return {
+    nivel: Math.abs(dif) > 0.2 ? "alta" : "media",
+    texto: `El terreno declarado (${f(haDeclarado)} ha) es ${Math.round(Math.abs(dif) * 100)}% ${dif < 0 ? "menor" : "mayor"} que las ${r.catastro.parcelas.length} parcelas catastrales que ocupa (${f(haCatastro)} ha). Pedir aclaración: ¿usa sólo parte de las parcelas o el contorno está mal dibujado?`,
+  };
+}
+
 function Alertas({ r }: { r: ResultadoGuardado }) {
-  if (!r.alertas.length) return <p className="text-sm text-emerald-800">✓ Sin alertas.</p>;
+  const contorno = alertaContorno(r);
+  const alertas = contorno ? [contorno, ...r.alertas] : r.alertas;
+  if (!alertas.length) return <p className="text-sm text-emerald-800">✓ Sin alertas.</p>;
   return (
     <ul className="space-y-2">
-      {r.alertas.map((a) => (
+      {alertas.map((a) => (
         <li key={a.texto} className={`flex gap-2 rounded-lg px-3 py-2 text-sm ring-1 ${a.nivel === "alta" ? "bg-red-50 text-red-800 ring-red-200" : "bg-amber-50 text-amber-900 ring-amber-200"}`}>
           <span aria-hidden>{a.nivel === "alta" ? "⛔" : "⚠️"}</span>
           {a.texto}
