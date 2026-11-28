@@ -71,12 +71,13 @@ export const ACCIONES: Record<string, { label: string; icono: string; className:
   decision_rechazada: { label: "Rechazó", icono: "⛔", className: "bg-red-100 text-red-800" },
   decision_info_requerida: { label: "Pidió info", icono: "📨", className: "bg-amber-100 text-amber-800" },
   verificacion: { label: "Verificación", icono: "🔎", className: "bg-sky-100 text-sky-800" },
+  respuesta_info: { label: "Respondió el pedido de info", icono: "💬", className: "bg-violet-100 text-violet-800" },
 };
 
 export const ROLES: Record<string, { label: string; className: string }> = {
   superadmin: { label: "Superadmin", className: "bg-violet-100 text-violet-800" },
   banco: { label: "Banco", className: "bg-sky-100 text-sky-800" },
-  emprendedor: { label: "Emprendedor", className: "bg-campo-100 text-campo-700" },
+  emprendedor: { label: "Emprendedor / productor", className: "bg-campo-100 text-campo-700" },
 };
 
 export const fechaHora = (s: string) =>

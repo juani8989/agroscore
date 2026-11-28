@@ -25,7 +25,7 @@ export default function Home() {
             Un score que se puede <span className="text-campo-600">constatar</span>.
           </h1>
           <p className="mt-5 text-lg text-stone-600">
-            El emprendedor muestra de dónde viene, dónde está y qué propone. El banco ve el ranking
+            El emprendedor o productor muestra de dónde viene, dónde está y qué propone. El banco ve el ranking
             y verifica cada peso: origen de los fondos, plan de uso y rendición por hitos.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -39,7 +39,7 @@ export default function Home() {
               href="/login/emprendedor"
               className="rounded-lg bg-campo-600 px-5 py-3 font-medium text-white hover:bg-campo-700"
             >
-              🌱 Soy emprendedor
+              🌱 Soy emprendedor / productor
             </Link>
           </div>
         </div>

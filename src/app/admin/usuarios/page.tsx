@@ -18,7 +18,7 @@ export default function UsuariosPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-stone-900">Usuarios</h1>
-        <p className="text-stone-500">Crear, editar rol y datos, vincular a un emprendedor, cambiar contraseña, bloquear o eliminar.</p>
+        <p className="text-stone-500">Crear, editar rol y datos, vincular a un emprendedor / productor, cambiar contraseña, bloquear o eliminar.</p>
       </div>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-stone-200/60" />}>
         <Usuarios />
@@ -47,13 +47,13 @@ async function Usuarios() {
           <input name="password" required minLength={6} placeholder="Contraseña" className={input} />
           <select name="rol" defaultValue="banco" className={input}>
             <option value="banco">Banco</option>
-            <option value="emprendedor">Emprendedor</option>
+            <option value="emprendedor">Emprendedor / productor</option>
             <option value="superadmin">Superadmin</option>
           </select>
           <input name="nombre" placeholder="Nombre" className={input} />
           <input name="entidad" placeholder="Entidad (si es banco)" className={input} />
           <select name="emprendedor_id" defaultValue="" className={`${input} md:col-span-2`}>
-            <option value="">Vincular a emprendedor (opcional)</option>
+            <option value="">Vincular a emprendedor / productor (opcional)</option>
             {emprendedores.filter((e) => !e.user_id).map((e) => (
               <option key={e.id} value={e.id}>{e.nombre}</option>
             ))}
@@ -84,7 +84,7 @@ async function Usuarios() {
                   {u.rol === "emprendedor"
                     ? u.emprendedor_nombre
                       ? `${u.emprendedor_nombre} · ${u.solicitudes} solicitud(es)`
-                      : <span className="text-amber-700">Sin emprendedor vinculado</span>
+                      : <span className="text-amber-700">Sin emprendedor / productor vinculado</span>
                     : u.rol === "banco"
                       ? `${u.entidad ?? "—"} · ${u.decisiones} decisión(es)`
                       : "Acceso total"}
@@ -101,7 +101,7 @@ async function Usuarios() {
                     <input type="hidden" name="id" value={u.id} />
                     <select name="rol" defaultValue={u.rol} className={input} disabled={soyYo}>
                       <option value="banco">Banco</option>
-                      <option value="emprendedor">Emprendedor</option>
+                      <option value="emprendedor">Emprendedor / productor</option>
                       <option value="superadmin">Superadmin</option>
                     </select>
                     {soyYo && <input type="hidden" name="rol" value="superadmin" />}

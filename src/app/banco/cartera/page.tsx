@@ -115,7 +115,7 @@ async function Cartera() {
         <table className="w-full text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
             <tr>
-              <th className="px-4 py-3">Emprendedor</th>
+              <th className="px-4 py-3">Emprendedor / productor</th>
               <th className="px-4 py-3">Cat.</th>
               <th className="px-4 py-3 text-right">Monto</th>
               <th className="px-4 py-3 text-right">TNA</th>

@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "AgroScore",
   description:
-    "Scoring y trazabilidad de fondos para emprendedores del agro. Los bancos ven el ranking y constatan cada dato.",
+    "Scoring y trazabilidad de fondos para emprendedores y productores del agro. Los bancos ven el ranking y constatan cada dato.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

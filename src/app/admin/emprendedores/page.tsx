@@ -11,7 +11,7 @@ export default function EmprendedoresAdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Emprendedores</h1>
+        <h1 className="text-2xl font-semibold text-stone-900">Emprendedores y productores</h1>
         <p className="text-stone-500">Qué tiene cargado cada uno, qué le falta y a qué usuario está vinculado.</p>
       </div>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-stone-200/60" />}>

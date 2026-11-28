@@ -19,11 +19,11 @@ const TEMAS: Record<
     foco: "focus:border-sky-600 focus:ring-sky-100",
     tab: "text-sky-800",
     destino: "/banco",
-    otro: { href: "/login/emprendedor", texto: "¿Sos emprendedor? Entrá acá" },
+    otro: { href: "/login/emprendedor", texto: "¿Sos emprendedor o productor? Entrá acá" },
   },
   emprendedor: {
     icono: "🌱",
-    titulo: "Acceso emprendedores",
+    titulo: "Acceso emprendedores y productores",
     bajada: "Cargá tu proyecto, mostrá de dónde vienen tus fondos y mirá tu score.",
     boton: "bg-campo-600 hover:bg-campo-700",
     foco: "focus:border-campo-500 focus:ring-campo-100",
@@ -86,8 +86,8 @@ export function LoginForm({ tipo }: { tipo: Tipo }) {
       await supabase.auth.signOut();
       setMensaje({
         tipo: "error",
-        texto: rol === "banco" ? "Esta es una cuenta de banco / inversor." : "Esta es una cuenta de emprendedor.",
-        link: rol === "banco" ? { href: "/login/inversor", texto: "Ir al acceso de inversores" } : { href: "/login/emprendedor", texto: "Ir al acceso de emprendedores" },
+        texto: rol === "banco" ? "Esta es una cuenta de banco / inversor." : "Esta es una cuenta de emprendedor / productor.",
+        link: rol === "banco" ? { href: "/login/inversor", texto: "Ir al acceso de inversores" } : { href: "/login/emprendedor", texto: "Ir al acceso de emprendedores y productores" },
       });
       setCargando(false);
       return;

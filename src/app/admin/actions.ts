@@ -67,7 +67,7 @@ export async function eliminarEmprendedor(_p: Resultado, f: FormData) {
   const { error } = await supabase.from("emprendedores").delete().eq("id", String(f.get("id")));
   revalidatePath("/admin", "layout");
   revalidatePath("/banco");
-  return error ? { ok: false, mensaje: error.message } : { ok: true, mensaje: "Emprendedor y sus datos eliminados." };
+  return error ? { ok: false, mensaje: error.message } : { ok: true, mensaje: "Emprendedor / productor y sus datos eliminados." };
 }
 
 export async function recalcularScores() {

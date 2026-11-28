@@ -58,7 +58,7 @@ async function Ranking({ searchParams }: { searchParams: Promise<Filtros> }) {
       </div>
 
       <form className="flex flex-wrap items-center gap-2 rounded-xl border border-stone-200 bg-white p-3">
-        <input name="q" defaultValue={f.q} placeholder="Buscar emprendedor, proyecto o provincia" className={`${select} min-w-64 flex-1`} />
+        <input name="q" defaultValue={f.q} placeholder="Buscar emprendedor/productor, proyecto o provincia" className={`${select} min-w-64 flex-1`} />
         <select name="categoria" defaultValue={f.categoria ?? ""} className={select}>
           <option value="">Todas las categorías</option>
           {["A", "B", "C", "D"].map((c) => (
@@ -90,7 +90,7 @@ async function Ranking({ searchParams }: { searchParams: Promise<Filtros> }) {
           <thead className="border-b border-stone-200 bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
             <tr>
               <th className="px-4 py-3">#</th>
-              <th className="px-4 py-3">Emprendedor</th>
+              <th className="px-4 py-3">Emprendedor / productor</th>
               <th className="px-4 py-3">Actividad</th>
               <th className="px-4 py-3 text-right">Monto</th>
               <th className="px-4 py-3">Score</th>

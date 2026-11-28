@@ -15,7 +15,7 @@ export default function LoginPage() {
         </Link>
         <Link href="/login/emprendedor" className="rounded-2xl border-2 border-campo-100 bg-white p-6 hover:border-campo-500">
           <p className="text-3xl">🌱</p>
-          <p className="mt-2 text-lg font-semibold text-campo-900">Emprendedor</p>
+          <p className="mt-2 text-lg font-semibold text-campo-900">Emprendedor / productor</p>
           <p className="text-sm text-stone-500">Cargá tu proyecto y tus fondos, y mirá tu score.</p>
         </Link>
       </div>
