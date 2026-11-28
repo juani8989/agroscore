@@ -46,10 +46,10 @@ export function MapaLote({ nombre, anillo, alto = 420, parcelas = [] }: Props) {
     }, 60);
     document.body.style.overflow = grande ? "hidden" : "";
     const esc = (e: KeyboardEvent) => e.key === "Escape" && !document.fullscreenElement && setGrande(false);
-    window.addEventListener("keydown", esc);
+    window.addEventListener("keydown", esc, true);
     return () => {
       clearTimeout(t);
-      window.removeEventListener("keydown", esc);
+      window.removeEventListener("keydown", esc, true);
       document.body.style.overflow = "";
     };
   }, [grande]);
