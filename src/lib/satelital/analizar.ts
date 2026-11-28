@@ -47,7 +47,9 @@ export type AnalisisLote = {
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-export async function analizarLote(lote: LoteEntrada, hoy = new Date()): Promise<AnalisisLote> {
+export type Paso = "terreno y clima" | "Sentinel-2 (vegetación)" | "Sentinel-1 (agua por radar)" | "riesgo y alertas";
+
+export async function analizarLote(lote: LoteEntrada, hoy = new Date(), onPaso?: (paso: Paso) => void): Promise<AnalisisLote> {
   let poligono = lote.poligono;
   const aproximado = !poligono;
   if (!poligono) {
@@ -56,16 +58,17 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date()): Promise
   }
   const [lng, lat] = centroide(poligono);
 
+  onPaso?.("terreno y clima");
   const [terreno, clima] = await Promise.all([analizarTerreno(poligono), analizarClima(lat, lng, hoy)]);
 
   let satelite: AnalisisLote["satelite"] = null;
   if (copernicusConfigurado()) {
     const haceUnAnio = new Date(hoy.getTime() - 400 * 86400_000);
     const haceTres = new Date(hoy.getTime() - 3 * 365 * 86400_000);
-    const [obs, radar] = await Promise.all([
-      serieSentinel2(poligono, iso(haceUnAnio), iso(hoy)),
-      serieAguaRadar(poligono, iso(haceTres), iso(hoy)).catch(() => []),
-    ]);
+    onPaso?.("Sentinel-2 (vegetación)");
+    const obs = await serieSentinel2(poligono, iso(haceUnAnio), iso(hoy));
+    onPaso?.("Sentinel-1 (agua por radar)");
+    const radar = await serieAguaRadar(poligono, iso(haceTres), iso(hoy)).catch(() => []);
     if (obs.length > 0) {
       const historialAgua: HistorialAgua | null = radar.length
         ? { fechas: radar.length, fechasConAgua: radar.filter((r) => r.aguaPct > 5).length, maxPctAnegado: Math.max(...radar.map((r) => r.aguaPct)) }
@@ -79,6 +82,7 @@ export async function analizarLote(lote: LoteEntrada, hoy = new Date()): Promise
     }
   }
 
+  onPaso?.("riesgo y alertas");
   const riesgo = riesgoInundacion(terreno, clima, lote.hectareas, lote.provincia, satelite?.historialAgua ?? null);
   const haPoligono = Math.round(hectareas(poligono) * 10) / 10;
 

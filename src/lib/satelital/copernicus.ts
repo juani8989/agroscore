@@ -10,6 +10,7 @@
 // =====================================================================
 import { EVALSCRIPT_ESTADISTICAS, EVALSCRIPT_S1_AGUA, FILTROS_RGB, type FiltroId, type IndiceId } from "./indices";
 import type { Poligono } from "./geo";
+import { fetchConReintento } from "./http";
 
 const TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token";
 const SH = "https://sh.dataspace.copernicus.eu/api/v1";
@@ -22,7 +23,7 @@ export const copernicusConfigurado = () => Boolean(process.env.COPERNICUS_CLIENT
 
 async function getToken(): Promise<string> {
   if (token && token.vence > Date.now() + 30_000) return token.valor;
-  const res = await fetch(TOKEN_URL, {
+  const res = await fetchConReintento(TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -38,7 +39,7 @@ async function getToken(): Promise<string> {
 }
 
 async function post(path: string, body: unknown, accept = "application/json") {
-  const res = await fetch(`${SH}${path}`, {
+  const res = await fetchConReintento(`${SH}${path}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${await getToken()}`, "Content-Type": "application/json", Accept: accept },
     body: JSON.stringify(body),

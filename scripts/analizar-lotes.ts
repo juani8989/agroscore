@@ -27,9 +27,14 @@ console.log(`Lotes: ${lotes.length} · Sentinel (Copernicus): ${copernicusConfig
 
 async function main() {
 let enso = "";
-for (const l of lotes) {
+const pasosPorLote = copernicusConfigurado() ? 4 : 2;
+for (const [n, l] of lotes.entries()) {
   try {
-    const a = await analizarLote(l);
+    let paso = 0;
+    const a = await analizarLote(l, new Date(), (p) => {
+      const pct = Math.round(((n * pasosPorLote + paso++) / (lotes.length * pasosPorLote)) * 100);
+      console.error(`[${String(pct).padStart(3)}%] lote ${n + 1}/${lotes.length} ${l.nombre}: ${p}…`);
+    });
     if (json) { console.log(JSON.stringify({ lote: l.nombre, ...a }, null, 2)); continue; }
     if (!enso) {
       enso = `ENSO: ${a.clima.enso.fase} ${a.clima.enso.intensidad ?? ""} (ONI ${a.clima.enso.oni}, ${a.clima.enso.trimestre})`;
@@ -50,6 +55,7 @@ for (const l of lotes) {
     console.log("");
     await new Promise((r) => setTimeout(r, 1500)); // ser amables con las APIs gratuitas
   } catch (e) {
+    console.error(`[${Math.round(((n + 1) / lotes.length) * 100)}%] ${l.nombre}: error`);
     console.log(`■ ${l.nombre}: error → ${(e as Error).message}\n`);
   }
 }
