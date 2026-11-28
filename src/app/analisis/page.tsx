@@ -21,7 +21,6 @@ async function Indice() {
   const porId = new Map(hechos.map((r) => [r.id, r]));
   const enso = hechos[0]?.clima.enso;
   const analizados = lotes.filter((l) => porId.has(l.id));
-  const pendientes = lotes.filter((l) => !porId.has(l.id));
 
   return (
     <div className="space-y-8">
@@ -36,9 +35,8 @@ async function Indice() {
         <div className="rounded-xl border border-stone-200 bg-white px-4 py-3 text-right">
           <p className="text-3xl font-semibold tabular-nums text-stone-900">
             {analizados.length}
-            <span className="text-lg text-stone-400"> / {lotes.length}</span>
           </p>
-          <p className="text-xs text-stone-500">lotes analizados</p>
+          <p className="text-xs text-stone-500">lotes cotejados con catastro</p>
         </div>
       </div>
 
@@ -120,37 +118,6 @@ async function Indice() {
         )}
       </section>
 
-      <section>
-        <h2 className="mb-3 flex items-center gap-2 font-semibold text-stone-500">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-stone-400" /> Sin analizar ({pendientes.length})
-        </h2>
-        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-left text-xs text-stone-500">
-              <tr>
-                <th className="px-4 py-2 font-medium">Lote</th>
-                <th className="hidden px-4 py-2 font-medium sm:table-cell">Proyecto</th>
-                <th className="px-4 py-2 font-medium">Zona</th>
-                <th className="px-4 py-2 text-right font-medium">Superficie</th>
-                <th className="px-4 py-2 font-medium">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100 text-stone-500">
-              {pendientes.map((l) => (
-                <tr key={l.id}>
-                  <td className="px-4 py-2.5">{l.nombre}</td>
-                  <td className="hidden px-4 py-2.5 sm:table-cell">{l.proyecto}</td>
-                  <td className="px-4 py-2.5">{l.provincia}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{l.hectareas.toLocaleString("es-AR")} ha</td>
-                  <td className="px-4 py-2.5">
-                    <ChipAnalizado fecha={null} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
   );
 }
