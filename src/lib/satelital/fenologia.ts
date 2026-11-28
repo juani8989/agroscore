@@ -172,7 +172,8 @@ export function clasificarCultivo(obs: Observacion[], usoDeclarado?: string | nu
     ndviMin: Number(min.toFixed(2)),
     mesPico,
     picos: pk.map((p) => ({ fecha: p.fecha, ndvi: Number(p.ndvi.toFixed(2)) })),
-    coincideConDeclarado: clase === "indeterminado" ? null : coincide,
+    // Con confianza baja no se afirma nada: un "no coincide" dudoso no debe castigar el score del productor
+    coincideConDeclarado: clase === "indeterminado" || (confianza === "baja" && coincide === false) ? null : coincide,
     explicacion,
   };
 }

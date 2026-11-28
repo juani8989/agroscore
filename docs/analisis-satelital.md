@@ -109,7 +109,7 @@ siguen usando lo declarado, así que sin análisis el score es idéntico a v2.
 |---|---|---|
 | Riesgo de inundación calculado | Riesgo clima/zona | reemplaza al declarado (bajo 1 · medio 0.5 · alto 0.15 · muy alto 0) |
 | Cultivo detectado = declarado | Lotes (respaldo) | el uso queda constatado: vale al menos como "con comprobante" |
-| Cultivo detectado ≠ declarado | Lotes + Transparencia | respaldo del lote a 0 y hasta −25 en Transparencia |
+| Cultivo detectado ≠ declarado (confianza media o alta) | Lotes + Transparencia | respaldo del lote a 0 y hasta −25 en Transparencia. Con confianza baja no se penaliza |
 | NDVI de la campaña > 0.15 por debajo del año anterior | Proyecto | −10 a −30 (riesgo sobre el repago) |
 
 Cada ajuste se guarda en `scores.ajustes_satelitales` y la ficha del banco muestra
