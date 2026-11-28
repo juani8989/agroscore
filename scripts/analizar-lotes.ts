@@ -5,13 +5,18 @@
 //   npm run analizar -- Esperanza    → sólo los que contienen "Esperanza" (se pueden pasar varios)
 //   npm run analizar -- --max=3      → los primeros 3
 //   npm run analizar -- --json       → resultado completo en JSON
-import { readFileSync } from "node:fs";
+//   npm run analizar -- --guardar    → guarda data/analisis/<lote>.json + imágenes en public/analisis/<lote>/ (para el tablero)
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { analizarLote, type LoteEntrada } from "../src/lib/satelital/analizar";
-import { copernicusConfigurado } from "../src/lib/satelital/copernicus";
+import { copernicusConfigurado, imagenLote } from "../src/lib/satelital/copernicus";
+import type { FiltroId } from "../src/lib/satelital/indices";
 import { cuadradoDesde } from "../src/lib/satelital/geo";
 
 const args = process.argv.slice(2);
 const json = args.includes("--json");
+const guardar = args.includes("--guardar");
+const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const FILTROS: FiltroId[] = ["color_real", "falso_color", "ndvi", "ndmi", "agua"];
 const filtros = args.filter((a) => !a.startsWith("--")).map((a) => a.toLowerCase());
 const max = Number(args.find((a) => a.startsWith("--max="))?.slice(6)) || Infinity;
 
@@ -21,7 +26,7 @@ const filas = JSON.parse(sql.split("$json$")[1]) as [string, string, number, str
 const lotes: LoteEntrada[] = filas
   .filter((f) => !filtros.length || filtros.some((q) => f[1].toLowerCase().includes(q) || f[0].toLowerCase().includes(q)))
   .slice(0, max)
-  .map((f) => ({ nombre: f[1], hectareas: f[2], uso_actual: f[5], provincia: f[7], lat: f[8], lng: f[9], poligono: f[13] ? cuadradoDesde(f[8], f[9], f[2]) : null })); // mismo polígono que genera el seed
+  .map((f) => ({ proyecto: f[0], nombre: f[1], hectareas: f[2], uso_actual: f[5], provincia: f[7], lat: f[8], lng: f[9], poligono: f[13] ? cuadradoDesde(f[8], f[9], f[2]) : null })); // mismo polígono que genera el seed
 
 console.log(`Lotes: ${lotes.length} · Sentinel (Copernicus): ${copernicusConfigurado() ? "sí" : "no configurado, sólo terreno + clima"}\n`);
 
@@ -35,6 +40,27 @@ for (const [n, l] of lotes.entries()) {
       const pct = Math.round(((n * pasosPorLote + paso++) / (lotes.length * pasosPorLote)) * 100);
       console.error(`[${String(pct).padStart(3)}%] lote ${n + 1}/${lotes.length} ${l.nombre}: ${p}…`);
     });
+    if (guardar) {
+      const id = slug(l.nombre);
+      const imagenes: string[] = [];
+      if (copernicusConfigurado()) {
+        mkdirSync(`public/analisis/${id}`, { recursive: true });
+        const desde = new Date(Date.now() - 45 * 86400_000).toISOString().slice(0, 10);
+        for (const f of FILTROS) {
+          try {
+            const png = await imagenLote(a.poligono, f, desde, a.fecha, 384);
+            writeFileSync(`public/analisis/${id}/${f}.png`, Buffer.from(png));
+            imagenes.push(f);
+          } catch (e) {
+            console.error(`  imagen ${f}: ${(e as Error).message.slice(0, 120)}`);
+          }
+        }
+      }
+      mkdirSync("data/analisis", { recursive: true });
+      const { proyecto, ...lote } = l as typeof l & { proyecto: string };
+      writeFileSync(`data/analisis/${id}.json`, JSON.stringify({ id, proyecto, lote, imagenes, ...a }, null, 1));
+      console.error(`  guardado data/analisis/${id}.json (${imagenes.length} imágenes)`);
+    }
     if (json) { console.log(JSON.stringify({ lote: l.nombre, ...a }, null, 2)); continue; }
     if (!enso) {
       enso = `ENSO: ${a.clima.enso.fase} ${a.clima.enso.intensidad ?? ""} (ONI ${a.clima.enso.oni}, ${a.clima.enso.trimestre})`;
